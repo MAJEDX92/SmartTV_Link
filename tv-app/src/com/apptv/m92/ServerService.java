@@ -9,11 +9,11 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.os.IBinder;
-import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.URLDecoder;
@@ -38,58 +38,83 @@ public class ServerService extends Service {
             ServerSocket serverSocket = new ServerSocket(PORT);
             while (true) {
                 Socket socket = serverSocket.accept();
-                BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-                PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
-
-                String requestLine = in.readLine();
-                if (requestLine != null) {
-                    if (requestLine.startsWith("GET /open?url=")) {
-                        String url = requestLine.substring(14).split(" ")[0];
-                        url = URLDecoder.decode(url, "UTF-8");
-                        openUrl(url);
-                    } else if (requestLine.startsWith("POST /upload")) {
-                        handleUpload(socket, in, out);
-                    }
+                try {
+                    handleConnection(socket);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                } finally {
+                    try { socket.close(); } catch (Exception ignored) {}
                 }
-                out.println("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\n\r\nOK");
-                socket.close();
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    private void handleUpload(Socket socket, BufferedReader in, PrintWriter out) {
-        try {
-            String headerLine;
+    private void handleConnection(Socket socket) throws Exception {
+        InputStream is = socket.getInputStream();
+        OutputStream os = socket.getOutputStream();
+
+        ByteArrayOutputStream headerBytes = new ByteArrayOutputStream();
+        int state = 0;
+        int curr;
+        while ((curr = is.read()) != -1) {
+            headerBytes.write(curr);
+            if (state == 0 && curr == '\r') state = 1;
+            else if (state == 1 && curr == '\n') state = 2;
+            else if (state == 2 && curr == '\r') state = 3;
+            else if (state == 3 && curr == '\n') break;
+            else state = 0;
+        }
+
+        String headers = new String(headerBytes.toByteArray(), "UTF-8");
+        String[] lines = headers.split("\r\n");
+        String requestLine = lines.length > 0 ? lines[0] : "";
+
+        if (requestLine.startsWith("GET /open?url=")) {
+            String url = requestLine.substring(14).split(" ")[0];
+            url = URLDecoder.decode(url, "UTF-8");
+            openUrl(url);
+            os.write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nOK".getBytes("UTF-8"));
+        } else if (requestLine.startsWith("POST /upload")) {
             String fileName = null;
             int contentLength = 0;
-            while ((headerLine = in.readLine()) != null && !headerLine.isEmpty()) {
-                if (headerLine.startsWith("X-Filename: ")) fileName = headerLine.substring(12).trim();
-                if (headerLine.startsWith("Content-Length: ")) contentLength = Integer.parseInt(headerLine.substring(16).trim());
+            for (String line : lines) {
+                if (line.startsWith("X-Filename: ")) fileName = line.substring(12).trim();
+                if (line.startsWith("Content-Length: ")) contentLength = Integer.parseInt(line.substring(16).trim());
             }
-            if (fileName == null) return;
-
-            String lower = fileName.toLowerCase();
-            String folder = "Documents";
-            if (lower.endsWith(".jpg") || lower.endsWith(".png") || lower.endsWith(".webp")) folder = "Pictures";
-            else if (lower.endsWith(".mp3") || lower.endsWith(".wav") || lower.endsWith(".m4a")) folder = "Music";
-            else if (lower.endsWith(".mp4") || lower.endsWith(".mkv")) folder = "Videos";
-
-            File dir = new File(Environment.getExternalStorageDirectory(), "Download/TV_Inbox/" + folder);
-            if (!dir.exists()) dir.mkdirs();
-            File file = new File(dir, fileName);
-
-            FileOutputStream fos = new FileOutputStream(file);
-            byte[] buffer = new byte[8192];
-            int bytesRead;
-            while (contentLength > 0 && (bytesRead = in.read(buffer, 0, Math.min(buffer.length, contentLength))) != -1) {
-                fos.write(buffer, 0, bytesRead);
-                contentLength -= bytesRead;
+            if (fileName != null && contentLength > 0) {
+                saveFile(is, fileName, contentLength);
             }
-            fos.close();
-            showNotification("تم استلام ملف", fileName + " -> " + folder);
-        } catch (Exception e) { }
+            os.write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nOK".getBytes("UTF-8"));
+        } else {
+            os.write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n".getBytes("UTF-8"));
+        }
+        os.flush();
+    }
+
+    private void saveFile(InputStream is, String fileName, int contentLength) throws Exception {
+        String lower = fileName.toLowerCase();
+        String folder = "Documents";
+        if (lower.endsWith(".jpg") || lower.endsWith(".png") || lower.endsWith(".webp")) folder = "Pictures";
+        else if (lower.endsWith(".mp3") || lower.endsWith(".wav") || lower.endsWith(".m4a")) folder = "Music";
+        else if (lower.endsWith(".mp4") || lower.endsWith(".mkv")) folder = "Videos";
+
+        File dir = new File(Environment.getExternalStorageDirectory(), "Download/TV_Inbox/" + folder);
+        if (!dir.exists()) dir.mkdirs();
+        File file = new File(dir, fileName);
+
+        FileOutputStream fos = new FileOutputStream(file);
+        byte[] buffer = new byte[8192];
+        int remaining = contentLength;
+        while (remaining > 0) {
+            int read = is.read(buffer, 0, Math.min(buffer.length, remaining));
+            if (read == -1) break;
+            fos.write(buffer, 0, read);
+            remaining -= read;
+        }
+        fos.close();
+        showNotification("تم استلام ملف", fileName + " -> " + folder);
     }
 
     private void openUrl(final String url) {
