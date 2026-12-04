@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/background" android:padding="24dp" android:gravity="center">
+    <TextView android:id="@+id/ipText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="IP: جاري التحميل..." android:textColor="@color/secondary" android:textSize="24sp" android:textStyle="bold"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="جاهز للاستقبال..." android:textColor="@color/text_primary" android:textSize="20sp" android:layout_marginTop="16dp"/>
+    <Button android:id="@+id/btnStartServer" android:layout_width="match_parent" android:layout_height="60dp"
+        android:text="تشغيل الخادم" android:backgroundTint="@color/primary" android:textColor="@color/text_primary" android:layout_marginTop="32dp"/>
+    <Button android:id="@+id/btnEnableAccess" android:layout_width="match_parent" android:layout_height="60dp"
+        android:text="تفعيل التحكم (إعدادات الوصول)" android:backgroundTint="@color/surface" android:textColor="@color/text_primary" android:layout_marginTop="12dp"/>
+</LinearLayout>
