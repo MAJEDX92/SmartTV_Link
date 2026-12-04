@@ -1,0 +1,48 @@
+name: Build SmartTV Link APK
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          java-version: "17"
+          distribution: "temurin"
+      - name: Install Android SDK
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq unzip zip wget
+          SDK_ROOT="$HOME/android-sdk"
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+          wget -q "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -O /tmp/cmdtools.zip
+          unzip -q /tmp/cmdtools.zip -d "$SDK_ROOT/cmdline-tools"
+          mv "$SDK_ROOT/cmdline-tools/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" "platforms;android-34" "build-tools;34.0.0" >/dev/null
+          PLATFORM_JAR="$SDK_ROOT/platforms/android-34/android.jar"
+          BT_DIR="$SDK_ROOT/build-tools/34.0.0"
+          mkdir -p "$HOME/.local/bin"
+          ln -sf "$BT_DIR/aapt2" "$HOME/.local/bin/aapt2"
+          ln -sf "$BT_DIR/d8" "$HOME/.local/bin/d8"
+          ln -sf "$BT_DIR/zipalign" "$HOME/.local/bin/zipalign"
+          ln -sf "$BT_DIR/apksigner" "$HOME/.local/bin/apksigner"
+          cp "$PLATFORM_JAR" android.jar
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "ANDROID_JAR=$PLATFORM_JAR" >> "$GITHUB_ENV"
+      - name: Run build.sh
+        run: |
+          chmod +x build.sh
+          bash build.sh
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartTV-Link-APK
+          path: apk/*.apk
