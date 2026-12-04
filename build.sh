@@ -6,7 +6,7 @@ echo "MIIKigIBAzCCCjQGCSqGSIb3DQEHAaCCCiUEggohMIIKHTCCBbQGCSqGSIb3DQEHAaCCBaUEgg
 APK_DIR="apk"; rm -rf "$APK_DIR" gen classes; mkdir -p "$APK_DIR" gen classes
 aapt2 compile --dir app/res -o gen/res.zip
 aapt2 link -o gen/base.apk -I android.jar --manifest app/AndroidManifest.xml --java gen --auto-add-overlay gen/res.zip
-javac -source 8 -target 8 -bootclasspath android.jar -d classes $(find app/src -name "*.java") gen/com/apptv/m92/R.java
+javac -source 8 -target 8 -bootclasspath android.jar -d classes $(find app/src -name "*.java") app/src/com/apptv/m92/TvAccessibilityService.java gen/com/apptv/m92/R.java
 d8 --lib android.jar --output classes $(find classes -name "*.class")
 cp gen/base.apk apk/AppTV_AllInOne.apk
 cd classes && zip -q -r ../apk/AppTV_AllInOne.apk classes.dex && cd ..
