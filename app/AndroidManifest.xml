@@ -6,13 +6,21 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
-    <application android:allowBackup="true" android:label="AppTV Link" android:icon="@drawable/ic_launcher" android:theme="@android:style/Theme.DeviceDefault">
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    
+    <application android:allowBackup="true" android:label="SmartTV All-in-One" android:icon="@drawable/ic_launcher" 
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar" 
+        android:usesCleartextTraffic="true"
+        android:resizeableActivity="true">
+        
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".TvActivity" />
+        <activity android:name=".RemoteActivity" />
         <service android:name=".ServerService" android:exported="false" android:foregroundServiceType="dataSync" />
     </application>
 </manifest>

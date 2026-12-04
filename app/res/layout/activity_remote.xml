@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="@color/background">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+        
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="عنوان IP التلفاز" android:textColor="@color/text_primary" android:textStyle="bold" android:layout_marginTop="10dp"/>
+        <EditText android:id="@+id/ipInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="192.168.1.100" android:textColor="@color/text_primary" android:backgroundTint="@color/border" android:layout_marginBottom="20dp"/>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="إرسال رابط" android:textColor="@color/text_primary" android:textStyle="bold"/>
+        <EditText android:id="@+id/urlInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="https://..." android:textColor="@color/text_primary" android:backgroundTint="@color/border"/>
+        <Button android:id="@+id/sendUrlBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="إرسال الرابط للتلفاز" android:backgroundTint="@color/primary" android:textColor="@color/text_primary" android:layout_marginTop="10dp" android:layout_marginBottom="20dp"/>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="إرسال ملف" android:textColor="@color/text_primary" android:textStyle="bold"/>
+        <Button android:id="@+id/sendFileBtn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="اختيار ملف وإرسال" android:backgroundTint="@color/secondary" android:textColor="@color/text_primary" android:layout_marginTop="10dp" android:layout_marginBottom="20dp"/>
+
+        <Button android:id="@+id/btnBack" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="رجوع" android:backgroundTint="@color/surface" android:textColor="@color/text_primary"/>
+    </LinearLayout>
+</ScrollView>
