@@ -13,5 +13,6 @@
         </activity>
         <activity android:name=".FileBrowserActivity" />
         <activity android:name=".ScreenViewActivity" />
+        <activity android:name=".TypeActivity" />
     </application>
 </manifest>

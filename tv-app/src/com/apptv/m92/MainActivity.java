@@ -17,7 +17,7 @@ public class MainActivity extends Activity {
             startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         }});
         findViewById(R.id.btnSettings).setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
-            Toast.makeText(MainActivity.this, "الإعدادات قريباً", Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(MainActivity.this, SettingsActivity.class));
         }});
         loadRecentFiles();
     }
@@ -28,7 +28,7 @@ public class MainActivity extends Activity {
             File[] files = inbox.listFiles();
             if (files != null) for (File f : files) {
                 if (f.isFile()) { TextView tv = new TextView(this); tv.setText("📄 " + f.getName()); tv.setTextColor(0xFFF8FAFC); tv.setTextSize(14f); tv.setPadding(8,8,8,8); c.addView(tv); }
-                else if (f.isDirectory()) { TextView tv = new TextView(this); tv.setText("📁 " + f.getName()); tv.setTextColor(0xFF38BDF8); tv.setTextSize(14f); tv.setPadding(8,8,8,8); c.addView(tv); }
+                else if (f.isDirectory()) { TextView tv = new TextView(this); tv.setText("📁 " + f.getName()); tv.setTextColor(0xFF0EA5E9); tv.setTextSize(14f); tv.setPadding(8,8,8,8); c.addView(tv); }
             }
         }
         if (c.getChildCount() == 0) { TextView tv = new TextView(this); tv.setText("لا توجد ملفات بعد"); tv.setTextColor(0xFF94A3B8); c.addView(tv); }

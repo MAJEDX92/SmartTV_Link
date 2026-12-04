@@ -1,5 +1,5 @@
 package com.apptv.m92;
-import android.app.*; import android.content.Context; import android.content.Intent; import android.media.AudioManager; import android.net.Uri; import android.os.Build; import android.os.Environment; import android.os.IBinder;
+import android.app.*; import android.content.Context; import android.content.Intent; import android.media.AudioManager; import android.net.Uri; import android.os.Build; import android.os.Environment; import android.os.IBinder; import android.view.inputmethod.InputMethodManager;
 import java.io.*; import java.net.*;
 public class ServerService extends Service {
     private static final int PORT = 8080;
@@ -29,6 +29,8 @@ public class ServerService extends Service {
             } else if (req.startsWith("GET /key?")) { performKey(URLDecoder.decode(req.split("v=")[1].split(" ")[0], "UTF-8"));
             } else if (req.startsWith("GET /volume?")) { setVolume(URLDecoder.decode(req.split("v=")[1].split(" ")[0], "UTF-8"));
             } else if (req.startsWith("GET /media?")) { performMedia(URLDecoder.decode(req.split("v=")[1].split(" ")[0], "UTF-8"));
+            } else if (req.startsWith("GET /type?")) { typeText(URLDecoder.decode(req.split("v=")[1].split(" ")[0], "UTF-8"));
+            } else if (req.startsWith("GET /mouse")) { showMouse(true);
             } else if (req.startsWith("GET /list?")) { resp = listFiles(URLDecoder.decode(req.split("path=")[1].split(" ")[0], "UTF-8"));
             } else if (req.startsWith("GET /delete?")) { resp = handleDeleteFile(URLDecoder.decode(req.split("path=")[1].split(" ")[0], "UTF-8"));
             } else if (req.startsWith("GET /rename?")) { resp = renameFile(URLDecoder.decode(req.split("from=")[1].split("&")[0], "UTF-8"), URLDecoder.decode(req.split("to=")[1].split(" ")[0], "UTF-8")); }
@@ -51,9 +53,14 @@ public class ServerService extends Service {
         int key = action.equals("playpause") ? 85 : action.equals("next") ? 87 : action.equals("prev") ? 88 : 0;
         if (key != 0) { Intent i = new Intent(Intent.ACTION_MEDIA_BUTTON); i.putExtra(Intent.EXTRA_KEY_EVENT, new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, key)); sendOrderedBroadcast(i, null); }
     }
-    private String listFiles(String path) {
-        try { File dir = new File(Environment.getExternalStorageDirectory(), path); if (!dir.exists() || !dir.isDirectory()) return ""; StringBuilder sb = new StringBuilder(); for (File f : dir.listFiles()) sb.append(f.isDirectory() ? "D" : "F").append("|").append(f.getName()).append("\n"); return sb.toString(); } catch (Exception e) { return ""; }
+    private void typeText(String text) {
+        if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.typeText(text);
     }
+    private void showMouse(boolean show) {
+        if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.showMouse(show);
+    }
+    // ... (بقية الدوال listFiles, handleDeleteFile, renameFile, saveFile, showNotif, createNotif كما هي)
+    private String listFiles(String path) { try { File dir = new File(Environment.getExternalStorageDirectory(), path); if (!dir.exists() || !dir.isDirectory()) return ""; StringBuilder sb = new StringBuilder(); for (File f : dir.listFiles()) sb.append(f.isDirectory() ? "D" : "F").append("|").append(f.getName()).append("\n"); return sb.toString(); } catch (Exception e) { return ""; } }
     private String handleDeleteFile(String path) { try { return new File(Environment.getExternalStorageDirectory(), path).delete() ? "OK" : "FAIL"; } catch (Exception e) { return "FAIL"; } }
     private String renameFile(String from, String to) { try { return new File(Environment.getExternalStorageDirectory(), from).renameTo(new File(Environment.getExternalStorageDirectory(), to)) ? "OK" : "FAIL"; } catch (Exception e) { return "FAIL"; } }
     private void saveFile(InputStream is, String fn, int len) throws Exception {
