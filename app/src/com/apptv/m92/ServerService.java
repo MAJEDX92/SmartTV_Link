@@ -63,7 +63,7 @@ public class ServerService extends Service {
                 resp = listFiles(URLDecoder.decode(p, "UTF-8"));
             } else if (req.startsWith("GET /delete?")) {
                 String p = req.split("path=")[1].split(" ")[0];
-                resp = deleteFile(URLDecoder.decode(p, "UTF-8"));
+                resp = handleDeleteFile(URLDecoder.decode(p, "UTF-8"));
             } else if (req.startsWith("GET /rename?")) {
                 String f = req.split("from=")[1].split("&")[0];
                 String t = req.split("to=")[1].split(" ")[0];
@@ -129,7 +129,7 @@ public class ServerService extends Service {
         } catch (Exception e) { return ""; }
     }
 
-    private String deleteFile(String path) {
+    private String handleDeleteFile(String path) {
         try {
             File f = new File(Environment.getExternalStorageDirectory(), path);
             return f.delete() ? "OK" : "FAIL";

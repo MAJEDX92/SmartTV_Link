@@ -82,12 +82,12 @@ public class FileBrowserActivity extends Activity {
         new AlertDialog.Builder(this)
             .setTitle(name)
             .setItems(new String[]{"حذف", "إعادة تسمية", "إلغاء"}, (d, w) -> {
-                if (w == 0) deleteFile(name);
+                if (w == 0) handleDeleteFile(name);
                 else if (w == 1) renameFile(name);
             }).show();
     }
 
-    private void deleteFile(final String name) {
+    private void handleDeleteFile(final String name) {
         final String full = (currentPath.endsWith("/") ? currentPath : currentPath + "/") + name;
         new Thread(() -> { try {
             URL u = new URL("http://" + ip + ":8080/delete?path=" + URLEncoder.encode(full, "UTF-8"));
