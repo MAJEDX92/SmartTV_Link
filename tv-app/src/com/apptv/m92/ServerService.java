@@ -35,8 +35,30 @@ public class ServerService extends Service {
                 if (q.contains("show=true")) showMouse(true);
                 else if (q.contains("show=false")) showMouse(false);
                 else {
-                    int dx = Integer.parseInt(q.split("} else if (req.startsWith("GET /mouse")) { showMouse(true);")[0].replace("dx=", ""));
-                    int dy = Integer.parseInt(q.split("} else if (req.startsWith("GET /mouse")) { showMouse(true);")[1].replace("dy=", ""));
+                    int dx = Integer.parseInt(q.split(" } else if (req.startsWith("GET /mouse?")) {
+                String q = req.split("\\?")[1].split(" ")[0];
+                try {
+                    if (q.contains("show=true")) { if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.showMouse(true); }
+                    else if (q.contains("show=false")) { if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.showMouse(false); }
+                    else if (q.contains("dx=")) {
+                        int dx = Integer.parseInt(q.split("} else if (req.startsWith("GET /mouse")) { showMouse(true);")[0].replace("dx=", ""));
+                        int dy = Integer.parseInt(q.split("} else if (req.startsWith("GET /mouse")) { showMouse(true);")[1].replace("dy=", ""));
+                        if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.moveMouse(dx, dy);
+                    }
+                } catch (Exception e) {}
+            }")[0].replace("dx=", ""));
+                    int dy = Integer.parseInt(q.split(" } else if (req.startsWith("GET /mouse?")) {
+                String q = req.split("\\?")[1].split(" ")[0];
+                try {
+                    if (q.contains("show=true")) { if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.showMouse(true); }
+                    else if (q.contains("show=false")) { if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.showMouse(false); }
+                    else if (q.contains("dx=")) {
+                        int dx = Integer.parseInt(q.split("} else if (req.startsWith("GET /mouse")) { showMouse(true);")[0].replace("dx=", ""));
+                        int dy = Integer.parseInt(q.split("} else if (req.startsWith("GET /mouse")) { showMouse(true);")[1].replace("dy=", ""));
+                        if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.moveMouse(dx, dy);
+                    }
+                } catch (Exception e) {}
+            }")[1].replace("dy=", ""));
                     if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.moveMouse(dx, dy);
                 }
             } else if (req.startsWith("GET /list?")) { resp = listFiles(URLDecoder.decode(req.split("path=")[1].split(" ")[0], "UTF-8"));

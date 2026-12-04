@@ -1,25 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="@drawable/bg_gradient" android:padding="32dp">
+    android:orientation="vertical" android:background="@drawable/bg_gradient" android:padding="24dp">
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="24dp">
-        <ImageView android:layout_width="56dp" android:layout_height="56dp" android:src="@drawable/ic_launcher" />
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="TV M92" android:textColor="@color/text_primary" android:textSize="28sp" android:textStyle="bold" android:layout_marginStart="16dp" android:shadowColor="#8B5CF6" android:shadowRadius="10"/>
-        <Button android:id="@+id/btnSettings" android:layout_width="56dp" android:layout_height="56dp" android:text="⚙️" android:textSize="24sp" android:background="@drawable/bg_button_glass"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="16dp">
+        <ImageView android:layout_width="48dp" android:layout_height="48dp" android:src="@drawable/ic_launcher" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="TV M92" android:textColor="@color/text_primary" android:textSize="24sp" android:textStyle="bold" android:layout_marginStart="12dp"/>
+        <Button android:id="@+id/btnSettings" android:layout_width="50dp" android:layout_height="50dp" android:text="⚙️" android:textSize="22sp" android:background="@drawable/bg_button_glass"/>
     </LinearLayout>
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_glass" android:padding="24dp" android:layout_marginBottom="24dp" android:gravity="center">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="عنوان IP التلفاز" android:textColor="@color/secondary" android:textSize="16sp" android:textStyle="bold"/>
-        <TextView android:id="@+id/ipText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="IP: جاري التحميل..." android:textColor="@color/text_primary" android:textSize="32sp" android:textStyle="bold" android:gravity="center" android:layout_marginTop="8dp" android:shadowColor="#38BDF8" android:shadowRadius="12"/>
-        <Button android:id="@+id/btnStartServer" android:layout_width="match_parent" android:layout_height="60dp" android:text="تشغيل الخادم" android:textSize="18sp" android:backgroundTint="@color/primary" android:textColor="@color/text_primary" android:layout_marginTop="16dp"/>
-        <Button android:id="@+id/btnEnableAccess" android:layout_width="match_parent" android:layout_height="60dp" android:text="تفعيل التحكم" android:textSize="18sp" android:background="@drawable/bg_button_glass" android:textColor="@color/text_primary" android:layout_marginTop="8dp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_glass" android:padding="16dp" android:layout_marginBottom="12dp" android:gravity="center">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="عنوان IP (أدخله في الريموت)" android:textColor="@color/text_secondary" android:textSize="12sp"/>
+        <TextView android:id="@+id/ipText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="IP: ..." android:textColor="@color/text_primary" android:textSize="28sp" android:textStyle="bold" android:gravity="center" android:layout_marginTop="4dp"/>
     </LinearLayout>
 
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="الملفات المستلمة" android:textColor="@color/secondary" android:textSize="18sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
-    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/bg_glass" android:padding="16dp">
+    <Button android:id="@+id/btnStartServer" android:layout_width="match_parent" android:layout_height="50dp" android:text="▶ تشغيل الخادم" android:textSize="16sp" android:backgroundTint="@color/text_primary" android:textColor="@color/background" android:layout_marginBottom="8dp"/>
+    <Button android:id="@+id/btnEnableAccess" android:layout_width="match_parent" android:layout_height="50dp" android:text="♿ تفعيل خدمة التحكم" android:textSize="14sp" android:background="@drawable/bg_button_glass" android:textColor="@color/text_primary" android:layout_marginBottom="8dp"/>
+    <Button android:id="@+id/btnOverlayPermission" android:layout_width="match_parent" android:layout_height="50dp" android:text="🖱️ السماح بالماوس فوق التطبيقات" android:textSize="14sp" android:background="@drawable/bg_button_glass" android:textColor="@color/text_primary" android:layout_marginBottom="8dp"/>
+    <Button android:id="@+id/btnStartMirror" android:layout_width="match_parent" android:layout_height="50dp" android:text="📺 بدء بث الشاشة للجوال" android:textSize="14sp" android:background="@drawable/bg_button_glass" android:textColor="@color/text_primary" android:layout_marginBottom="12dp"/>
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="الملفات المستلمة" android:textColor="@color/text_secondary" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="4dp"/>
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/bg_glass" android:padding="12dp">
         <LinearLayout android:id="@+id/recentFilesContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
     </ScrollView>
 
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="صمم في KSA\nبواسطة MAJED Al-ZAHRANI" android:textColor="#94A3B8" android:textSize="12sp" android:gravity="center" android:layout_marginTop="16dp" android:lineSpacingExtra="4dp"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="صمم في KSA\nبواسطة MAJED Al-ZAHRANI" android:textColor="#94A3B8" android:textSize="11sp" android:gravity="center" android:layout_marginTop="8dp" android:lineSpacingExtra="3dp"/>
 </LinearLayout>
