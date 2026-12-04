@@ -6,6 +6,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.Settings;
+import android.view.View;
 import android.widget.TextView;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
@@ -22,12 +23,16 @@ public class TvActivity extends Activity {
             i.setData(Uri.parse("package:" + getPackageName()));
             startActivity(i);
         }
-        findViewById(R.id.btnStartServer).setOnClickListener(v -> {
-            Intent si = new Intent(this, ServerService.class);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(si);
-            else startService(si);
+        findViewById(R.id.btnStartServer).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                Intent si = new Intent(TvActivity.this, ServerService.class);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(si);
+                else startService(si);
+            }
         });
-        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { finish(); }
+        });
     }
     private String getIp() {
         try { for (NetworkInterface intf : Collections.list(NetworkInterface.getNetworkInterfaces()))
