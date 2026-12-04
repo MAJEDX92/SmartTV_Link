@@ -1,11 +1,18 @@
 package com.apptv.remote;
-import android.app.Activity; import android.content.Intent; import android.net.Uri; import android.os.Bundle; import android.view.View; import android.widget.EditText; import android.widget.Toast;
+import android.app.Activity; import android.content.Context; import android.content.Intent; import android.content.SharedPreferences; import android.net.Uri; import android.os.Bundle; import android.view.View; import android.widget.EditText; import android.widget.Toast;
 import java.io.InputStream; import java.io.OutputStream; import java.net.HttpURLConnection; import java.net.URL; import java.net.URLEncoder;
 public class MainActivity extends Activity {
-    private EditText ipInput, urlInput; private static final int PICK_FILE = 1;
+    private EditText ipInput, urlInput; private static final int PICK_FILE = 1; private SharedPreferences prefs;
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b); setContentView(R.layout.activity_main);
+        prefs = getSharedPreferences("Settings", Context.MODE_PRIVATE);
         ipInput = findViewById(R.id.ipInput); urlInput = findViewById(R.id.urlInput);
+        String savedIp = prefs.getString("tv_ip", "");
+        if (!savedIp.isEmpty()) ipInput.setText(savedIp);
+        findViewById(R.id.btnSaveIp).setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            prefs.edit().putString("tv_ip", ipInput.getText().toString().trim()).apply();
+            Toast.makeText(MainActivity.this, "تم حفظ الـ IP", Toast.LENGTH_SHORT).show();
+        }});
         findViewById(R.id.btnUp).setOnClickListener(new Click("key", "UP")); findViewById(R.id.btnDown).setOnClickListener(new Click("key", "DOWN"));
         findViewById(R.id.btnLeft).setOnClickListener(new Click("key", "LEFT")); findViewById(R.id.btnRight).setOnClickListener(new Click("key", "RIGHT"));
         findViewById(R.id.btnOk).setOnClickListener(new Click("key", "OK")); findViewById(R.id.btnBack).setOnClickListener(new Click("key", "BACK"));
@@ -23,6 +30,9 @@ public class MainActivity extends Activity {
         }});
         findViewById(R.id.btnScreen).setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
             String ip = ipInput.getText().toString().trim(); if (!ip.isEmpty()) { Intent i = new Intent(MainActivity.this, ScreenViewActivity.class); i.putExtra("ip", ip); startActivity(i); } else Toast.makeText(MainActivity.this, "أدخل IP", Toast.LENGTH_SHORT).show();
+        }});
+        findViewById(R.id.btnSettings).setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            Toast.makeText(MainActivity.this, "الإعدادات ستأتي في الخطوة التالية", Toast.LENGTH_SHORT).show();
         }});
     }
     class Click implements View.OnClickListener { String t, v; Click(String t, String v) { this.t = t; this.v = v; } public void onClick(View view) { String ip = ipInput.getText().toString().trim(); if (!ip.isEmpty()) sendCommand(ip, t, v); } }

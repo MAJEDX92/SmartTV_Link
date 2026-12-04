@@ -1,13 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="@color/background" android:padding="24dp" android:gravity="center">
-    <TextView android:id="@+id/ipText" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="IP: جاري التحميل..." android:textColor="@color/secondary" android:textSize="24sp" android:textStyle="bold"/>
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="جاهز للاستقبال..." android:textColor="@color/text_primary" android:textSize="20sp" android:layout_marginTop="16dp"/>
-    <Button android:id="@+id/btnStartServer" android:layout_width="match_parent" android:layout_height="60dp"
-        android:text="تشغيل الخادم" android:backgroundTint="@color/primary" android:textColor="@color/text_primary" android:layout_marginTop="32dp"/>
-    <Button android:id="@+id/btnEnableAccess" android:layout_width="match_parent" android:layout_height="60dp"
-        android:text="تفعيل التحكم (إعدادات الوصول)" android:backgroundTint="@color/surface" android:textColor="@color/text_primary" android:layout_marginTop="12dp"/>
+    android:orientation="vertical" android:background="@color/background" android:padding="24dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="16dp">
+        <ImageView android:layout_width="48dp" android:layout_height="48dp" android:src="@drawable/ic_launcher" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="TV M92" android:textColor="@color/text_primary" android:textSize="24sp" android:textStyle="bold" android:layout_marginStart="12dp"/>
+        <Button android:id="@+id/btnSettings" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⚙️" android:backgroundTint="@color/surface"/>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@color/surface" android:padding="16dp" android:layout_marginBottom="16dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="عنوان IP التلفاز (استخدمه في الريموت)" android:textColor="@color/secondary" android:textSize="14sp"/>
+        <TextView android:id="@+id/ipText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="IP: جاري التحميل..." android:textColor="@color/text_primary" android:textSize="22sp" android:textStyle="bold" android:layout_marginTop="8dp"/>
+        <Button android:id="@+id/btnStartServer" android:layout_width="match_parent" android:layout_height="50dp" android:text="تشغيل الخادم" android:backgroundTint="@color/primary" android:textColor="@color/text_primary" android:layout_marginTop="12dp"/>
+        <Button android:id="@+id/btnEnableAccess" android:layout_width="match_parent" android:layout_height="50dp" android:text="تفعيل التحكم (إعدادات الوصول)" android:backgroundTint="@color/secondary" android:textColor="@color/text_primary" android:layout_marginTop="8dp"/>
+    </LinearLayout>
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="الملفات المستلمة مؤخراً" android:textColor="@color/secondary" android:textSize="16sp" android:textStyle="bold" android:layout_marginBottom="8dp"/>
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:id="@+id/recentFilesContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+    </ScrollView>
+
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="صمم في KSA\nبواسطة MAJED Al-ZAHRANI" android:textColor="#94A3B8" android:textSize="12sp" android:gravity="center" android:layout_marginTop="16dp" android:lineSpacingExtra="4dp"/>
 </LinearLayout>
