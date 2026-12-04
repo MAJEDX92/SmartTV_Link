@@ -102,9 +102,8 @@ public class ServerService extends Service {
 
     private void performMedia(String action) {
         try {
-            long now = System.currentTimeMillis();
             int key = 0;
-            if (action.equals("playpause")) key = 85; // KEYCODE_MEDIA_PLAY_PAUSE
+            if (action.equals("playpause")) key = 85;
             else if (action.equals("next")) key = 87;
             else if (action.equals("prev")) key = 88;
             if (key != 0) {

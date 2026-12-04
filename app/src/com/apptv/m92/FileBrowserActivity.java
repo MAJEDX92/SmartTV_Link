@@ -40,7 +40,7 @@ public class FileBrowserActivity extends Activity {
                 c.setConnectTimeout(3000);
                 BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream()));
                 StringBuilder sb = new StringBuilder(); String line;
-                while ((line = r.readLine()) != null) sb.append(line);
+                while ((line = r.readLine()) != null) sb.append(line).append("\n");
                 r.close();
                 final String[] items = sb.toString().split("\n");
                 runOnUiThread(() -> renderList(items));
@@ -52,10 +52,10 @@ public class FileBrowserActivity extends Activity {
 
     private void renderList(String[] items) {
         for (String it : items) {
-            if (it.isEmpty()) continue;
+            if (it.trim().isEmpty()) continue;
             String[] parts = it.split("\\|");
             if (parts.length < 2) continue;
-            final String type = parts[0]; // "F"=file, "D"=dir
+            final String type = parts[0];
             final String name = parts[1];
             TextView tv = new TextView(this);
             tv.setText((type.equals("D") ? "📁 " : "📄 ") + name);
@@ -82,12 +82,12 @@ public class FileBrowserActivity extends Activity {
         new AlertDialog.Builder(this)
             .setTitle(name)
             .setItems(new String[]{"حذف", "إعادة تسمية", "إلغاء"}, (d, w) -> {
-                if (w == 0) handleDeleteFile(name);
-                else if (w == 1) renameFile(name);
+                if (w == 0) handleDeleteAction(name);
+                else if (w == 1) renameAction(name);
             }).show();
     }
 
-    private void handleDeleteFile(final String name) {
+    private void handleDeleteAction(final String name) {
         final String full = (currentPath.endsWith("/") ? currentPath : currentPath + "/") + name;
         new Thread(() -> { try {
             URL u = new URL("http://" + ip + ":8080/delete?path=" + URLEncoder.encode(full, "UTF-8"));
@@ -96,7 +96,7 @@ public class FileBrowserActivity extends Activity {
         } catch (Exception e) {} }).start();
     }
 
-    private void renameFile(final String name) {
+    private void renameAction(final String name) {
         final EditText input = new EditText(this);
         input.setText(name);
         new AlertDialog.Builder(this).setTitle("الاسم الجديد").setView(input)
