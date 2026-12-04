@@ -9,17 +9,34 @@ public class MainActivity extends Activity {
         ipInput = findViewById(R.id.ipInput); urlInput = findViewById(R.id.urlInput);
         String savedIp = prefs.getString("tv_ip", "");
         if (!savedIp.isEmpty()) ipInput.setText(savedIp);
+
         findViewById(R.id.btnSaveIp).setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
             prefs.edit().putString("tv_ip", ipInput.getText().toString().trim()).apply();
             Toast.makeText(MainActivity.this, "تم حفظ الـ IP", Toast.LENGTH_SHORT).show();
         }});
+
         findViewById(R.id.btnUp).setOnClickListener(new Click("key", "UP")); findViewById(R.id.btnDown).setOnClickListener(new Click("key", "DOWN"));
         findViewById(R.id.btnLeft).setOnClickListener(new Click("key", "LEFT")); findViewById(R.id.btnRight).setOnClickListener(new Click("key", "RIGHT"));
-        findViewById(R.id.btnOk).setOnClickListener(new Click("key", "OK")); findViewById(R.id.btnBack).setOnClickListener(new Click("key", "BACK"));
+        findViewById(R.id.btnOk).setOnClickListener(new Click("key", "OK"));
         findViewById(R.id.btnHome).setOnClickListener(new Click("key", "HOME")); findViewById(R.id.btnRecent).setOnClickListener(new Click("key", "RECENT"));
+        findViewById(R.id.btnBack).setOnClickListener(new Click("key", "BACK"));
+        
         findViewById(R.id.btnVolUp).setOnClickListener(new Click("volume", "up")); findViewById(R.id.btnVolDown).setOnClickListener(new Click("volume", "down"));
-        findViewById(R.id.btnMute).setOnClickListener(new Click("volume", "mute")); findViewById(R.id.btnPrev).setOnClickListener(new Click("media", "prev"));
+        findViewById(R.id.btnMute).setOnClickListener(new Click("volume", "mute"));
+        findViewById(R.id.btnPrev).setOnClickListener(new Click("media", "prev"));
         findViewById(R.id.btnPlayPause).setOnClickListener(new Click("media", "playpause")); findViewById(R.id.btnNext).setOnClickListener(new Click("media", "next"));
+
+        // Moused and Keyboard
+        findViewById(R.id.btnMouse).setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            String ip = ipInput.getText().toString().trim(); if (!ip.isEmpty()) sendCommand(ip, "mouse", "");
+            else Toast.makeText(MainActivity.this, "أدخل IP أولاً", Toast.LENGTH_SHORT).show();
+        }});
+        findViewById(R.id.btnType).setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            String ip = ipInput.getText().toString().trim(); 
+            if (!ip.isEmpty()) { Intent i = new Intent(MainActivity.this, TypeActivity.class); i.putExtra("ip", ip); startActivity(i); }
+            else Toast.makeText(MainActivity.this, "أدخل IP أولاً", Toast.LENGTH_SHORT).show();
+        }});
+
         findViewById(R.id.sendUrlBtn).setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
             String ip = ipInput.getText().toString().trim(), url = urlInput.getText().toString().trim();
             if (!ip.isEmpty() && !url.isEmpty()) sendUrl(ip, url); else Toast.makeText(MainActivity.this, "أدخل IP والرابط", Toast.LENGTH_SHORT).show();
@@ -32,10 +49,10 @@ public class MainActivity extends Activity {
             String ip = ipInput.getText().toString().trim(); if (!ip.isEmpty()) { Intent i = new Intent(MainActivity.this, ScreenViewActivity.class); i.putExtra("ip", ip); startActivity(i); } else Toast.makeText(MainActivity.this, "أدخل IP", Toast.LENGTH_SHORT).show();
         }});
         findViewById(R.id.btnSettings).setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
-            Toast.makeText(MainActivity.this, "الإعدادات ستأتي في الخطوة التالية", Toast.LENGTH_SHORT).show();
+            startActivity(new Intent(MainActivity.this, SettingsActivity.class));
         }});
     }
-    class Click implements View.OnClickListener { String t, v; Click(String t, String v) { this.t = t; this.v = v; } public void onClick(View view) { String ip = ipInput.getText().toString().trim(); if (!ip.isEmpty()) sendCommand(ip, t, v); } }
+    class Click implements View.OnClickListener { String t, v; Click(String t, String v) { this.t = t; this.v = v; } public void onClick(View view) { String ip = ipInput.getText().toString().trim(); if (!ip.isEmpty()) sendCommand(ip, t, v); else Toast.makeText(MainActivity.this, "أدخل IP أولاً", Toast.LENGTH_SHORT).show(); } }
     @Override protected void onActivityResult(int req, int res, Intent data) { super.onActivityResult(req, res, data); if (req == PICK_FILE && res == RESULT_OK && data != null) { String ip = ipInput.getText().toString().trim(); if (!ip.isEmpty()) sendFile(ip, data.getData(), data.getData().getLastPathSegment()); } }
     private void sendCommand(final String ip, final String type, final String val) { new Thread(new Runnable() { public void run() { try { new URL("http://" + ip + ":8080/" + type + "?v=" + URLEncoder.encode(val, "UTF-8")).openConnection().getInputStream(); } catch (Exception e) {} } }).start(); }
     private void sendUrl(final String ip, final String url) { new Thread(new Runnable() { public void run() { try { URL u = new URL("http://" + ip + ":8080/open?url=" + URLEncoder.encode(url, "UTF-8")); HttpURLConnection c = (HttpURLConnection) u.openConnection(); if (c.getResponseCode() == 200) runOnUiThread(new Runnable() { public void run() { Toast.makeText(MainActivity.this, "تم!", Toast.LENGTH_SHORT).show(); } }); } catch (Exception e) {} } }).start(); }
