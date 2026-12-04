@@ -5,21 +5,27 @@ public class MainActivity extends Activity {
     private EditText ipInput, urlInput; private static final int PICK_FILE = 1; private SharedPreferences prefs;
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b); setContentView(R.layout.activity_main);
-        android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-        cm.addPrimaryClipChangedListener(new android.content.ClipboardManager.OnPrimaryClipChangedListener() {
-            public void onPrimaryClipChanged() {
-                android.content.ClipboardManager c = (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                if (c.hasPrimaryClip() super.onCreate(b); setContentView(R.layout.activity_main);super.onCreate(b); setContentView(R.layout.activity_main); c.getPrimaryClip().getItemCount() > 0) {
-                    String text = c.getPrimaryClip().getItemAt(0).getText().toString();
-                    prefs.edit().putString("clip_" + System.currentTimeMillis(), text).apply();
-                    prefs.edit().putLong("clip_" + System.currentTimeMillis() + "_time", System.currentTimeMillis()).apply();
-                }
-            }
-        });
         prefs = getSharedPreferences("Settings", Context.MODE_PRIVATE);
         ipInput = findViewById(R.id.ipInput); urlInput = findViewById(R.id.urlInput);
         String savedIp = prefs.getString("tv_ip", "");
         if (!savedIp.isEmpty()) ipInput.setText(savedIp);
+
+        // حفظ الحافظة تلقائياً (بشكل صحيح)
+        android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        cm.addPrimaryClipChangedListener(new android.content.ClipboardManager.OnPrimaryClipChangedListener() {
+            public void onPrimaryClipChanged() {
+                android.content.ClipboardManager c = (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                if (c.hasPrimaryClip() && c.getPrimaryClip().getItemCount() > 0) {
+                    CharSequence cs = c.getPrimaryClip().getItemAt(0).getText();
+                    if (cs != null) {
+                        String text = cs.toString();
+                        long time = System.currentTimeMillis();
+                        prefs.edit().putString("clip_" + time, text).apply();
+                        prefs.edit().putLong("clip_" + time + "_time", time).apply();
+                    }
+                }
+            }
+        });
 
         findViewById(R.id.btnSaveIp).setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
             prefs.edit().putString("tv_ip", ipInput.getText().toString().trim()).apply();
@@ -31,13 +37,11 @@ public class MainActivity extends Activity {
         findViewById(R.id.btnOk).setOnClickListener(new Click("key", "OK"));
         findViewById(R.id.btnHome).setOnClickListener(new Click("key", "HOME")); findViewById(R.id.btnRecent).setOnClickListener(new Click("key", "RECENT"));
         findViewById(R.id.btnBack).setOnClickListener(new Click("key", "BACK"));
-        
         findViewById(R.id.btnVolUp).setOnClickListener(new Click("volume", "up")); findViewById(R.id.btnVolDown).setOnClickListener(new Click("volume", "down"));
         findViewById(R.id.btnMute).setOnClickListener(new Click("volume", "mute"));
         findViewById(R.id.btnPrev).setOnClickListener(new Click("media", "prev"));
         findViewById(R.id.btnPlayPause).setOnClickListener(new Click("media", "playpause")); findViewById(R.id.btnNext).setOnClickListener(new Click("media", "next"));
 
-        // Moused and Keyboard
         findViewById(R.id.btnMouse).setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
             String ip = ipInput.getText().toString().trim(); if (!ip.isEmpty()) sendCommand(ip, "mouse", "");
             else Toast.makeText(MainActivity.this, "أدخل IP أولاً", Toast.LENGTH_SHORT).show();
