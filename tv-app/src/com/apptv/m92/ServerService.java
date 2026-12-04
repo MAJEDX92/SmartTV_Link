@@ -30,7 +30,15 @@ public class ServerService extends Service {
             } else if (req.startsWith("GET /volume?")) { setVolume(URLDecoder.decode(req.split("v=")[1].split(" ")[0], "UTF-8"));
             } else if (req.startsWith("GET /media?")) { performMedia(URLDecoder.decode(req.split("v=")[1].split(" ")[0], "UTF-8"));
             } else if (req.startsWith("GET /type?")) { typeText(URLDecoder.decode(req.split("v=")[1].split(" ")[0], "UTF-8"));
-            } else if (req.startsWith("GET /mouse")) { showMouse(true);
+             } else if (req.startsWith("GET /mouse?")) {
+                String q = req.split("mouse\\?")[1].split(" ")[0];
+                if (q.contains("show=true")) showMouse(true);
+                else if (q.contains("show=false")) showMouse(false);
+                else {
+                    int dx = Integer.parseInt(q.split("} else if (req.startsWith("GET /mouse")) { showMouse(true);")[0].replace("dx=", ""));
+                    int dy = Integer.parseInt(q.split("} else if (req.startsWith("GET /mouse")) { showMouse(true);")[1].replace("dy=", ""));
+                    if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.moveMouse(dx, dy);
+                }
             } else if (req.startsWith("GET /list?")) { resp = listFiles(URLDecoder.decode(req.split("path=")[1].split(" ")[0], "UTF-8"));
             } else if (req.startsWith("GET /delete?")) { resp = handleDeleteFile(URLDecoder.decode(req.split("path=")[1].split(" ")[0], "UTF-8"));
             } else if (req.startsWith("GET /rename?")) { resp = renameFile(URLDecoder.decode(req.split("from=")[1].split("&")[0], "UTF-8"), URLDecoder.decode(req.split("to=")[1].split(" ")[0], "UTF-8")); }

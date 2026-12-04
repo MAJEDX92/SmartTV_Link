@@ -8,6 +8,8 @@
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar" 
         android:usesCleartextTraffic="true"
         android:resizeableActivity="true">
+        <activity android:name=".SettingsActivity" />
+        <activity android:name=".TypeActivity" />
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity>

@@ -5,6 +5,17 @@ public class MainActivity extends Activity {
     private EditText ipInput, urlInput; private static final int PICK_FILE = 1; private SharedPreferences prefs;
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b); setContentView(R.layout.activity_main);
+        android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        cm.addPrimaryClipChangedListener(new android.content.ClipboardManager.OnPrimaryClipChangedListener() {
+            public void onPrimaryClipChanged() {
+                android.content.ClipboardManager c = (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                if (c.hasPrimaryClip() super.onCreate(b); setContentView(R.layout.activity_main);super.onCreate(b); setContentView(R.layout.activity_main); c.getPrimaryClip().getItemCount() > 0) {
+                    String text = c.getPrimaryClip().getItemAt(0).getText().toString();
+                    prefs.edit().putString("clip_" + System.currentTimeMillis(), text).apply();
+                    prefs.edit().putLong("clip_" + System.currentTimeMillis() + "_time", System.currentTimeMillis()).apply();
+                }
+            }
+        });
         prefs = getSharedPreferences("Settings", Context.MODE_PRIVATE);
         ipInput = findViewById(R.id.ipInput); urlInput = findViewById(R.id.urlInput);
         String savedIp = prefs.getString("tv_ip", "");
