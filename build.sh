@@ -14,13 +14,31 @@ echo "Version: $VERSION_NAME ($VERSION_CODE)"
 APK_DIR="apk"; rm -rf "$APK_DIR" gen_tv gen_phone classes_tv classes_phone
 mkdir -p "$APK_DIR" gen_tv gen_phone classes_tv classes_phone
 
+# توكن القراءة للتحديثات: يأتي من GitHub Secrets ويُولَّد كملف وقت البناء فقط (لا يُحفظ في الكود)
+write_secrets() {
+    python3 - "$1" "$2" <<'PY'
+import os, sys
+tok = os.environ.get("UPDATES_READ_TOKEN", "")
+key = [0x4D, 0x39, 0x32, 0x5A, 0x71, 0x13, 0x77, 0x2E]
+enc = ",".join(str(ord(c) ^ key[i % len(key)]) for i, c in enumerate(tok))
+open(sys.argv[1], "w").write(
+    "package %s;\nfinal class Secrets {\n"
+    "    private static final int[] D = {%s};\n"
+    "    private static final int[] K = {%s};\n"
+    "    static String token() { StringBuilder b = new StringBuilder(); for (int i = 0; i < D.length; i++) b.append((char) (D[i] ^ K[i %% K.length])); return b.toString(); }\n"
+    "}\n" % (sys.argv[2], enc, ",".join(map(str, key))))
+PY
+}
+[ -n "${UPDATES_READ_TOKEN:-}" ] && echo "Updates: enabled" || echo "Updates: disabled (no UPDATES_READ_TOKEN)"
+
 build_app() {
     local APP_NAME=$1; local SRC=$2; local RES=$3; local MAN=$4; local PKG=$5; local GEN=$6; local CLS=$7
     echo "Building $APP_NAME..."
     aapt2 compile --dir "$RES" -o "$GEN/res.zip"
     aapt2 link -o "$GEN/base.apk" -I android.jar --manifest "$MAN" --java "$GEN" --auto-add-overlay \
         --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" --replace-version "$GEN/res.zip"
-    javac --release 8 -encoding UTF-8 -d "$CLS" -classpath "android.jar:$CLS" "$GEN/$PKG/R.java" $(find "$SRC" -name "*.java")
+    write_secrets "$GEN/$PKG/Secrets.java" "${PKG//\//.}"
+    javac --release 8 -encoding UTF-8 -d "$CLS" -classpath "android.jar:$CLS" "$GEN/$PKG/R.java" "$GEN/$PKG/Secrets.java" $(find "$SRC" -name "*.java")
     d8 --lib android.jar --output "$CLS" $(find "$CLS" -name "*.class")
     cp "$GEN/base.apk" "$APK_DIR/${APP_NAME}.apk"
     cd "$CLS" && zip -q -r "../$APK_DIR/${APP_NAME}.apk" classes.dex && cd ..

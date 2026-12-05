@@ -29,15 +29,15 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 /**
- * التحديث من داخل التطبيق: يقرأ version.json من صفحة الإصدارات على GitHub،
+ * التحديث من داخل التطبيق: يقرأ آخر إصدار من مستودع إصدارات خاص على GitHub (بتوكن قراءة فقط يُضاف وقت البناء)،
  * يُظهر إشعاراً عند وجود نسخة أحدث، ثم ينزّل الـ APK ويثبّته (بموافقة المستخدم كما يشترط أندرويد).
  */
 public final class Updater {
     private Updater() {}
 
-    /** مستودع عام يحتوي الإصدارات فقط (بدون الكود) */
-    public static final String FEED = "https://github.com/MAJEDX92/SmartTV_Link-Updates/releases/latest/download/version.json";
-    private static final String APK_KEY = "tv";
+    /** مستودع خاص يحتوي ملفات الإصدارات فقط (بدون الكود) */
+    public static final String FEED = "https://api.github.com/repos/MAJEDX92/SmartTV_Link-Updates/releases/latest";
+    private static final String APK_ASSET = "TV_M92.apk";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     public static final class Info {
@@ -74,15 +74,21 @@ public final class Updater {
             Info found = null; String err = null;
             HttpURLConnection c = null;
             try {
-                c = open(FEED);
-                if (c.getResponseCode() == 404) throw new Exception("لا توجد إصدارات منشورة بعد");
-                if (c.getResponseCode() != 200) throw new Exception("HTTP " + c.getResponseCode());
+                if (Secrets.token().isEmpty()) throw new Exception("التحديث غير مفعّل في هذه النسخة");
+                c = open(FEED, "application/vnd.github+json");
+                int code = c.getResponseCode();
+                if (code == 404) throw new Exception("لا توجد إصدارات منشورة بعد");
+                if (code == 401 || code == 403) throw new Exception("صلاحية التحديث منتهية، ثبّت النسخة الجديدة يدوياً مرة واحدة");
+                if (code != 200) throw new Exception("HTTP " + code);
                 JSONObject j = new JSONObject(readAll(c.getInputStream()));
                 Info i = new Info();
-                i.code = j.getInt("versionCode");
-                i.name = j.optString("versionName", String.valueOf(i.code));
-                i.notes = j.optString("notes", "");
-                i.apk = j.getString(APK_KEY);
+                i.code = Integer.parseInt(j.getString("tag_name").replaceAll("[^0-9]", ""));
+                i.name = j.optString("name", String.valueOf(i.code));
+                i.notes = j.optString("body", "");
+                org.json.JSONArray assets = j.getJSONArray("assets");
+                for (int a = 0; a < assets.length(); a++)
+                    if (APK_ASSET.equals(assets.getJSONObject(a).optString("name"))) i.apk = assets.getJSONObject(a).getString("url");
+                if (i.apk == null) throw new Exception("ملف التحديث غير موجود في الإصدار");
                 prefs(app).edit().putLong("checked", System.currentTimeMillis()).putInt("code", i.code)
                     .putString("name", i.name).putString("notes", i.notes).putString("apk", i.apk).apply();
                 if (i.code > currentCode(app)) found = i;
@@ -161,7 +167,7 @@ public final class Updater {
             HttpURLConnection c = null;
             File apk = new File(app.getCacheDir(), "update.apk");
             try {
-                c = open(i.apk);
+                c = open(i.apk, "application/octet-stream");
                 if (c.getResponseCode() != 200) throw new Exception("فشل التنزيل (" + c.getResponseCode() + ")");
                 long total = c.getContentLength();
                 InputStream in = c.getInputStream();
@@ -218,14 +224,20 @@ public final class Updater {
         }
     }
 
-    private static HttpURLConnection open(String url) throws Exception {
-        // GitHub يحوّل روابط التنزيل لعنوان آخر؛ نتبع التحويلات يدوياً
+    private static HttpURLConnection open(String url, String accept) throws Exception {
+        // GitHub يحوّل تنزيل الملف لرابط مؤقت؛ نتبع التحويلات يدوياً ونرسل التوكن لـ api.github.com فقط
         for (int i = 0; i < 6; i++) {
-            HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+            URL u = new URL(url);
+            HttpURLConnection c = (HttpURLConnection) u.openConnection();
             c.setConnectTimeout(8000);
             c.setReadTimeout(20000);
             c.setInstanceFollowRedirects(false);
             c.setRequestProperty("User-Agent", "M92-Updater");
+            c.setRequestProperty("Accept", accept);
+            if ("api.github.com".equals(u.getHost())) {
+                c.setRequestProperty("Authorization", "Bearer " + Secrets.token());
+                c.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
+            }
             int code = c.getResponseCode();
             if (code / 100 == 3 && c.getHeaderField("Location") != null) {
                 url = new URL(new URL(url), c.getHeaderField("Location")).toString();
