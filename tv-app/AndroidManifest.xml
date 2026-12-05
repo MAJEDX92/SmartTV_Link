@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.apptv.m92"
-    android:versionCode="2" android:versionName="2.0">
+    android:versionCode="3" android:versionName="2.1">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -29,6 +29,11 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity android:name=".LibraryActivity" android:screenOrientation="landscape" />
+        <activity android:name=".SettingsActivity" android:screenOrientation="landscape" />
+        <activity android:name=".PlayerActivity" android:screenOrientation="landscape" android:launchMode="singleTop"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation" />
         <service android:name=".ScreenCaptureService" android:exported="false" android:foregroundServiceType="mediaProjection" />
         <service android:name=".ServerService" android:exported="false" android:foregroundServiceType="dataSync" />
         <service android:name=".TvAccessibilityService" android:exported="true" android:label="TV_M92"

@@ -25,7 +25,7 @@ public class ClipboardActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_list);
-        Ui.header(this, "الحافظة", "تُحذف بعد يومين ما عدا المثبّت 📌");
+        Ui.header(this, "الحافظة", "تُحذف بعد " + SettingsActivity.daysLabel(Net.prefs(this).getInt("clip_days", 2)) + " ما عدا المثبّت 📌");
         prefs = Net.prefs(this);
         list = findViewById(R.id.listContainer);
         load();
@@ -46,7 +46,7 @@ public class ClipboardActivity extends Activity {
             final String text = (String) val;
             final boolean pinned = prefs.getBoolean(key + "_pinned", false);
             long days = (now - prefs.getLong(key + "_time", 0)) / 86400000L;
-            if (!pinned && days > 2) { ed.remove(key).remove(key + "_time").remove(key + "_pinned"); continue; }
+            if (!pinned && days >= prefs.getInt("clip_days", 2)) { ed.remove(key).remove(key + "_time").remove(key + "_pinned"); continue; }
             View r = Ui.row(this, list, R.drawable.ic_clipboard, text, null, pinned ? "📌" : null);
             r.setOnClickListener(v -> actions(key, text, pinned));
             shown++;

@@ -1,43 +1,90 @@
 package com.apptv.remote;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.widget.Button;
+import android.widget.EditText;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import java.util.ArrayList;
+import java.util.Map;
+
+/** كل ما يخص الريموت: الاتصال، التحكم، الحافظة. */
 public class SettingsActivity extends Activity {
+    private static final int[] DAYS = {1, 2, 7, 30};
     private SharedPreferences prefs;
+    private EditText ipInput;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_settings);
-        Ui.header(this, "الإعدادات", null);
+        Ui.header(this, "الإعدادات", "Remote M92 · الإصدار 2.1");
         prefs = Net.prefs(this);
-        toggle(R.id.swVolKeys, "vol_keys");
-        toggle(R.id.swVibrate, "vibrate");
-        findViewById(R.id.btnPin).setOnClickListener(v -> Net.askPin(this));
-    }
 
-    @Override protected void onResume() {
-        super.onResume();
-        // يتحدث بعد إغلاق نافذة الرمز
-        getWindow().getDecorView().postDelayed(this::showPin, 300);
+        ipInput = findViewById(R.id.ipInput);
+        ipInput.setText(Net.ip(this));
+        findViewById(R.id.btnSaveIp).setOnClickListener(v -> {
+            prefs.edit().putString("tv_ip", ipInput.getText().toString().trim()).apply();
+            Net.toast(this, "تم حفظ العنوان");
+        });
+        findViewById(R.id.btnScan).setOnClickListener(v -> Discovery.scan(this, (ip, name) -> ipInput.setText(ip)));
+        findViewById(R.id.rowPin).setOnClickListener(v -> Net.askPin(this));
+
+        toggle(R.id.swVolKeys, "vol_keys", true);
+        toggle(R.id.swVibrate, "vibrate", true);
+        toggle(R.id.swLive, "live_type", false);
+        toggle(R.id.swAutoScreen, "screen_on", true);
+        toggle(R.id.swClip, "clip_save", true);
+
+        findViewById(R.id.btnClipDays).setOnClickListener(v -> {
+            String[] names = new String[DAYS.length];
+            for (int i = 0; i < DAYS.length; i++) names[i] = daysLabel(DAYS[i]);
+            new AlertDialog.Builder(this).setTitle("مدة حفظ النصوص").setItems(names, (d, w) -> {
+                prefs.edit().putInt("clip_days", DAYS[w]).apply();
+                showDays();
+            }).show();
+        });
+        findViewById(R.id.btnClipClear).setOnClickListener(v ->
+            new AlertDialog.Builder(this).setMessage("مسح كل النصوص غير المثبّتة؟")
+                .setPositiveButton("مسح", (d, w) -> clearClips()).setNegativeButton("إلغاء", null).show());
+        showDays();
     }
 
     @Override public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) showPin();
+        if (hasFocus) {
+            String pin = Net.pin(this);
+            ((TextView) findViewById(R.id.pinText)).setText(pin.isEmpty() ? "غير مُدخل" : "••" + pin.substring(Math.max(0, pin.length() - 2)));
+        }
     }
 
-    private void showPin() {
-        String pin = Net.pin(this);
-        ((TextView) findViewById(R.id.pinText)).setText(pin.isEmpty() ? "لم يتم إدخال رمز بعد" : "الرمز المحفوظ: " + pin);
+    static String daysLabel(int d) {
+        return d == 1 ? "يوم واحد" : d == 2 ? "يومان" : d == 7 ? "أسبوع" : "شهر";
     }
 
-    private void toggle(int id, final String key) {
+    private void showDays() {
+        ((Button) findViewById(R.id.btnClipDays)).setText("مدة الحفظ: " + daysLabel(prefs.getInt("clip_days", 2)));
+    }
+
+    private void clearClips() {
+        SharedPreferences.Editor ed = prefs.edit();
+        Map<String, ?> all = prefs.getAll();
+        ArrayList<String> keys = new ArrayList<>(all.keySet());
+        for (String k : keys) {
+            if (!k.startsWith("clip_") || k.endsWith("_time") || k.endsWith("_pinned") || k.equals("clip_days") || k.equals("clip_save")) continue;
+            if (prefs.getBoolean(k + "_pinned", false)) continue;
+            ed.remove(k).remove(k + "_time").remove(k + "_pinned");
+        }
+        ed.apply();
+        Net.toast(this, "تم المسح");
+    }
+
+    private void toggle(int id, final String key, boolean def) {
         Switch s = findViewById(id);
-        s.setChecked(prefs.getBoolean(key, true));
+        s.setChecked(prefs.getBoolean(key, def));
         s.setOnCheckedChangeListener((v, on) -> prefs.edit().putBoolean(key, on).apply());
     }
 }

@@ -1,6 +1,5 @@
 package com.apptv.m92;
 import android.accessibilityservice.AccessibilityService;
-import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -17,7 +16,84 @@ public class TvAccessibilityService extends AccessibilityService {
     private ImageView cursor;
     private WindowManager.LayoutParams lp;
 
-    @Override public void onDestroy() { instance = null; super.onDestroy(); }
+    @Override public void onDestroy() { instance = null; shotExec.shutdownNow(); super.onDestroy(); }
+
+    // ================= عرض الشاشة بدون موافقة (Android 11+) =================
+    // خدمة إمكانية الوصول تستطيع أخذ لقطة شاشة دون نافذة الموافقة، فيبدأ العرض فور طلبه من الجوال المقترن.
+    public static volatile byte[] shot;
+    public static volatile long shotTime;
+    private volatile boolean shooting;
+    private long lastShot;
+    private final java.util.concurrent.ExecutorService shotExec = java.util.concurrent.Executors.newSingleThreadExecutor();
+
+    public static boolean canCapture() {
+        return instance != null && android.os.Build.VERSION.SDK_INT >= 30;
+    }
+
+    public void requestFrame() {
+        if (android.os.Build.VERSION.SDK_INT < 30 || shooting) return;
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - lastShot < 340) return; // حد النظام ~3 لقطات/ثانية
+        lastShot = now;
+        shooting = true;
+        try {
+            takeScreenshot(android.view.Display.DEFAULT_DISPLAY, shotExec, new TakeScreenshotCallback() {
+                @Override public void onSuccess(ScreenshotResult r) {
+                    android.hardware.HardwareBuffer hb = r.getHardwareBuffer();
+                    try {
+                        android.graphics.Bitmap hw = android.graphics.Bitmap.wrapHardwareBuffer(hb, r.getColorSpace());
+                        if (hw != null) {
+                            android.graphics.Bitmap sw = hw.copy(android.graphics.Bitmap.Config.ARGB_8888, false);
+                            hw.recycle();
+                            float scale = Math.min(1f, 1280f / Math.max(sw.getWidth(), sw.getHeight()));
+                            android.graphics.Bitmap out = scale < 1f
+                                ? android.graphics.Bitmap.createScaledBitmap(sw, (int) (sw.getWidth() * scale), (int) (sw.getHeight() * scale), true) : sw;
+                            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                            out.compress(android.graphics.Bitmap.CompressFormat.JPEG, 60, bo);
+                            if (out != sw) out.recycle();
+                            sw.recycle();
+                            shot = bo.toByteArray();
+                            shotTime = System.currentTimeMillis();
+                        }
+                    } catch (Throwable ignored) {
+                    } finally {
+                        hb.close();
+                        shooting = false;
+                    }
+                }
+                @Override public void onFailure(int errorCode) { shooting = false; }
+            });
+        } catch (Throwable t) { shooting = false; }
+    }
+
+    // ================= إشعار عائم فوق أي تطبيق =================
+    public void showToast(final String title, final String sub, final int icon) {
+        main.post(() -> {
+            try {
+                final View v = android.view.LayoutInflater.from(this).inflate(R.layout.toast_overlay, null);
+                ((ImageView) v.findViewById(R.id.toastIcon)).setImageResource(icon);
+                ((android.widget.TextView) v.findViewById(R.id.toastTitle)).setText(title);
+                ((android.widget.TextView) v.findViewById(R.id.toastSub)).setText(sub);
+                float d = getResources().getDisplayMetrics().density;
+                WindowManager.LayoutParams p = new WindowManager.LayoutParams(
+                    WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                    PixelFormat.TRANSLUCENT);
+                p.gravity = Gravity.TOP | Gravity.RIGHT;
+                p.x = (int) (32 * d);
+                p.y = (int) (28 * d);
+                wm.addView(v, p);
+                v.setAlpha(0f);
+                v.setTranslationY(-20 * d);
+                v.animate().alpha(1f).translationY(0f).setDuration(260);
+                main.postDelayed(() -> v.animate().alpha(0f).translationY(-20 * d).setDuration(300).withEndAction(() -> {
+                    try { wm.removeView(v); } catch (Exception ignored) {}
+                }), 4500);
+            } catch (Exception ignored) {}
+        });
+    }
 
     @Override public void onServiceConnected() {
         instance = this;

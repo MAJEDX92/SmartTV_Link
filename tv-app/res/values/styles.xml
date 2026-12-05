@@ -45,6 +45,7 @@
     </style>
     <style name="Glass.Key.Accent">
         <item name="android:background">@drawable/bg_accent</item>
+        <item name="android:tint">@color/on_accent</item>
     </style>
     <style name="Glass.Tile">
         <item name="android:layout_width">0dp</item>
@@ -84,6 +85,7 @@
     </style>
     <style name="Glass.Button.Accent">
         <item name="android:background">@drawable/bg_accent</item>
+        <item name="android:textColor">@color/on_accent</item>
         <item name="android:textStyle">bold</item>
     </style>
     <style name="Glass.Input">

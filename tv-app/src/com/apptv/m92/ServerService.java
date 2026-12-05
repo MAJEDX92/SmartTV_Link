@@ -118,9 +118,17 @@ public class ServerService extends Service {
             TvAccessibilityService acc = TvAccessibilityService.instance;
             switch (path) {
                 case "/screenshot": {
-                    byte[] frame = ScreenCaptureService.latestFrame;
+                    byte[] frame = grabFrame();
                     if (frame != null) { send(os, 200, "image/jpeg", frame); s.close(); return; }
-                    resp = "no-frame";
+                    resp = TvAccessibilityService.instance == null ? "NO_ACCESS" : "WAIT";
+                    break;
+                }
+                case "/play": {
+                    File f = safe(q.get("path"));
+                    if (!f.isFile()) { resp = "FAIL"; break; }
+                    Intent i = new Intent(this, PlayerActivity.class).putExtra("path", f.getAbsolutePath());
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                    launcher().startActivity(i);
                     break;
                 }
                 case "/icon": {
@@ -188,6 +196,17 @@ public class ServerService extends Service {
             } catch (Exception ignored) {}
         }
         return m;
+    }
+
+    /** إطار الشاشة: من البث عالي السلاسة إن كان يعمل، وإلا لقطة فورية بدون موافقة عبر خدمة التحكم. */
+    private byte[] grabFrame() throws InterruptedException {
+        if (ScreenCaptureService.active && ScreenCaptureService.latestFrame != null) return ScreenCaptureService.latestFrame;
+        TvAccessibilityService acc = TvAccessibilityService.instance;
+        if (acc == null || !TvAccessibilityService.canCapture()) return ScreenCaptureService.latestFrame;
+        long asked = System.currentTimeMillis();
+        acc.requestFrame();
+        for (int i = 0; i < 25 && TvAccessibilityService.shotTime < asked - 300; i++) Thread.sleep(30);
+        return TvAccessibilityService.shot;
     }
 
     private static int toInt(String s) { try { return Integer.parseInt(s.trim()); } catch (Exception e) { return 0; } }
@@ -331,15 +350,16 @@ public class ServerService extends Service {
     }
 
     private void saveFile(InputStream is, String fn, long len) throws Exception {
-        String f = fn.toLowerCase();
-        String dir = "Documents";
-        if (f.matches(".*\\.(jpg|jpeg|png|gif|webp|heic|bmp)$")) dir = "Pictures";
-        else if (f.matches(".*\\.(mp3|m4a|aac|wav|ogg|flac)$")) dir = "Music";
-        else if (f.matches(".*\\.(mp4|mkv|mov|avi|webm|3gp)$")) dir = "Videos";
-        else if (f.endsWith(".apk")) dir = "Apps";
-        File d = new File(Environment.getExternalStorageDirectory(), "Download/TV_Inbox/" + dir);
+        // كل ملف يُحفظ تلقائياً في مجلده حسب نوعه
+        String cat = Media.category(fn);
+        File d = Media.folder(cat);
         if (!d.exists()) d.mkdirs();
         File out = new File(d, fn);
+        if (out.exists()) {
+            int dot = fn.lastIndexOf('.');
+            String base = dot > 0 ? fn.substring(0, dot) : fn, ext = dot > 0 ? fn.substring(dot) : "";
+            for (int n = 2; out.exists(); n++) out = new File(d, base + " (" + n + ")" + ext);
+        }
         FileOutputStream fos = new FileOutputStream(out);
         byte[] b = new byte[64 * 1024];
         int r;
@@ -348,7 +368,12 @@ public class ServerService extends Service {
             len -= r;
         }
         fos.close();
-        showNotif("وصل ملف من الجوال", fn);
+        if (len > 0) { out.delete(); return; } // انقطع الإرسال
+        Media.recordReceived(this, out);
+        TvAccessibilityService acc = TvAccessibilityService.instance;
+        if (acc != null && Pin.prefs(this).getBoolean("float_notice", true))
+            acc.showToast("وصل ملف من الجوال", out.getName() + "  ·  " + Media.label(cat), Media.icon(cat));
+        else showNotif("وصل ملف من الجوال", out.getName());
     }
 
     // ================= الإشعارات =================

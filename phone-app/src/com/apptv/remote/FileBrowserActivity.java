@@ -18,7 +18,7 @@ public class FileBrowserActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_list);
-        Ui.header(this, "ملفات التلفاز", currentPath);
+        Ui.header(this, "ملفات التلفاز", null);
         Ui.action(this, R.drawable.ic_refresh, v -> load());
         list = findViewById(R.id.listContainer);
         load();
@@ -34,7 +34,7 @@ public class FileBrowserActivity extends Activity {
     private String child(String name) { return currentPath + "/" + name; }
 
     private void load() {
-        Ui.subtitle(this, currentPath);
+        Ui.subtitle(this, currentPath.replace(ROOT, "التلفاز"));
         Net.get(this, Net.base(this) + "list?path=" + Net.q(currentPath), this::render);
     }
 
@@ -50,19 +50,49 @@ public class FileBrowserActivity extends Activity {
         Collections.sort(files, String.CASE_INSENSITIVE_ORDER);
         Ui.empty(this, dirs.isEmpty() && files.isEmpty() ? "المجلد فارغ\nأرسل ملفات من الجوال لتظهر هنا" : null);
         for (final String d : dirs) {
-            View r = Ui.row(this, list, R.drawable.ic_folder, d, null, "›");
+            View r = Ui.row(this, list, folderIcon(d), folderName(d), null, "›");
             r.setOnClickListener(v -> { currentPath = child(d); load(); });
             r.setOnLongClickListener(v -> { actions(d); return true; });
         }
         for (final String f : files) {
-            View r = Ui.row(this, list, R.drawable.ic_file, f, null, null);
-            r.setOnClickListener(v -> actions(f));
+            View r = Ui.row(this, list, R.drawable.ic_file, f, "اضغط للتشغيل على التلفاز", null);
+            r.setOnClickListener(v -> play(f));
+            r.setOnLongClickListener(v -> { actions(f); return true; });
         }
+    }
+
+    private static String folderName(String d) {
+        switch (d) {
+            case "Videos": return "الفيديو";
+            case "Pictures": return "الصور";
+            case "Music": return "الموسيقى";
+            case "Documents": return "المستندات";
+            case "Apps": return "التطبيقات";
+            default: return d;
+        }
+    }
+
+    private static int folderIcon(String d) {
+        switch (d) {
+            case "Videos": return R.drawable.ic_video;
+            case "Pictures": return R.drawable.ic_image;
+            case "Music": return R.drawable.ic_music;
+            case "Documents": return R.drawable.ic_doc;
+            default: return R.drawable.ic_folder;
+        }
+    }
+
+    /** يفتح الملف داخل مشغّل تطبيق التلفاز */
+    private void play(final String name) {
+        Net.get(this, Net.base(this) + "play?path=" + Net.q(child(name)), body ->
+            Net.toast(this, "OK".equals(body.trim()) ? "يعمل الآن على التلفاز" : "تعذر فتح الملف"));
     }
 
     private void actions(final String name) {
         new AlertDialog.Builder(this).setTitle(name)
-            .setItems(new String[]{"إعادة تسمية", "حذف"}, (d, w) -> { if (w == 0) rename(name); else confirmDelete(name); })
+            .setItems(new String[]{"تشغيل على التلفاز", "إعادة تسمية", "حذف"}, (d, w) -> {
+                if (w == 0) play(name); else if (w == 1) rename(name); else confirmDelete(name);
+            })
             .show();
     }
 

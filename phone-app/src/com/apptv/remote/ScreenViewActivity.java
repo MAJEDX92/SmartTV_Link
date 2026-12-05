@@ -18,6 +18,7 @@ public class ScreenViewActivity extends Activity {
         setContentView(R.layout.activity_screen);
         Ui.header(this, "شاشة التلفاز", Net.ip(this));
         img = findViewById(R.id.screenImg);
+        if (Net.prefs(this).getBoolean("screen_on", true)) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         key(R.id.sBack, "BACK"); key(R.id.sLeft, "LEFT"); key(R.id.sUp, "UP");
         key(R.id.sOk, "OK"); key(R.id.sDown, "DOWN"); key(R.id.sRight, "RIGHT");
     }
@@ -48,16 +49,23 @@ public class ScreenViewActivity extends Activity {
                     final Bitmap bmp = BitmapFactory.decodeStream(c.getInputStream());
                     if (bmp != null) runOnUiThread(() -> img.setImageBitmap(bmp));
                     failures = 0;
-                } else if (!warned) {
-                    warned = true;
-                    runOnUiThread(() -> Ui.subtitle(this, "البث متوقف · اضغط «بث الشاشة» في تطبيق التلفاز"));
+                    if (warned) { warned = false; runOnUiThread(() -> Ui.subtitle(this, "مباشر · " + Net.ip(this))); }
+                } else {
+                    String body = Net.readAll(c.getInputStream()).trim();
+                    if (!warned && "NO_ACCESS".equals(body)) {
+                        warned = true;
+                        runOnUiThread(() -> Ui.subtitle(this, "فعّل «خدمة التحكم» من إعدادات تطبيق التلفاز"));
+                    } else if (!warned) {
+                        warned = true;
+                        runOnUiThread(() -> Ui.subtitle(this, "جاري تشغيل العرض..."));
+                    }
                 }
             } catch (Exception e) {
                 if (++failures == 3) Net.toast(this, "تعذر الاتصال بالتلفاز");
             } finally {
                 if (c != null) c.disconnect();
             }
-            try { Thread.sleep(failures > 0 ? 1500 : 120); } catch (InterruptedException e) { return; }
+            try { Thread.sleep(failures > 0 ? 1500 : warned ? 600 : 60); } catch (InterruptedException e) { return; }
         }
     }
 }
