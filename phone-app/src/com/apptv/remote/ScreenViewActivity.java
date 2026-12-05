@@ -78,7 +78,7 @@ public class ScreenViewActivity extends BaseActivity {
                     failures = 0;
                     if (warned || shownFar != far) {
                         warned = false; shownFar = far;
-                        runOnUiThread(() -> Ui.subtitle(this, far ? "مباشر من خارج المنزل · جودة موفّرة" : "مباشر · " + Net.active(this)));
+                        runOnUiThread(() -> Ui.subtitle(this, far ? (Net.viaRelay(this) ? "مباشر عبر الإنترنت · مشفّر" : "مباشر من خارج المنزل · جودة موفّرة") : "مباشر · " + Net.active(this)));
                     }
                 } else {
                     String body = Net.readAll(c.getInputStream()).trim();
@@ -95,7 +95,7 @@ public class ScreenViewActivity extends BaseActivity {
             } finally {
                 if (c != null) c.disconnect();
             }
-            try { Thread.sleep(failures > 0 ? 1500 : warned ? 600 : Net.isRemote(this) ? 250 : 60); } catch (InterruptedException e) { return; }
+            try { Thread.sleep(failures > 0 ? 1500 : warned ? 600 : Net.viaRelay(this) ? 50 : Net.isRemote(this) ? 250 : 60); } catch (InterruptedException e) { return; }
         }
     }
 }

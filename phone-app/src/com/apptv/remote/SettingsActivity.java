@@ -39,6 +39,41 @@ public class SettingsActivity extends BaseActivity {
         findViewById(R.id.btnScan).setOnClickListener(v -> Discovery.scan(this, (ip, name) -> { ipInput.setText(ip); hello(); }));
         findViewById(R.id.rowPin).setOnClickListener(v -> Net.askPin(this));
 
+        // عبر الإنترنت: الربط يتم مرة واحدة من داخل المنزل
+        final EditText relayInput = findViewById(R.id.relayInput);
+        relayInput.setText(Relay.url(this));
+        showRelay();
+        findViewById(R.id.btnRelayLink).setOnClickListener(v -> {
+            final String url = relayInput.getText().toString().trim();
+            if (url.isEmpty()) { Net.toast(this, "الصق رابط قاعدة بيانات Firebase أولاً"); return; }
+            if (Net.ip(this).isEmpty()) { Net.toast(this, "احفظ عنوان التلفاز في المنزل أولاً"); return; }
+            Net.toast(this, "جاري الربط...");
+            new Thread(() -> {
+                java.net.HttpURLConnection c = null;
+                try {
+                    c = Net.open(this, "http://" + Net.ip(this) + ":8080/relay/setup?url=" + Net.q(url));
+                    int code = c.getResponseCode();
+                    if (code == 401) { Net.askPin(this); return; }
+                    if (code == 403) { Net.approval(this); return; }
+                    String body = Net.readAll(c.getInputStream()).trim();
+                    Relay.save(this, url, body);
+                    Net.toast(this, "تم الربط ✓ تستطيع الآن التحكم من أي مكان");
+                } catch (Exception e) {
+                    Net.toast(this, "تعذر الربط · تأكد أنك في المنزل ومتصل بنفس شبكة التلفاز");
+                } finally {
+                    if (c != null) c.disconnect();
+                    runOnUiThread(this::showRelay);
+                }
+            }).start();
+        });
+        findViewById(R.id.btnRelayOff).setOnClickListener(v -> new AlertDialog.Builder(this).setMessage("إلغاء الاتصال عبر الإنترنت؟")
+            .setPositiveButton("إلغاء الربط", (d, w) -> {
+                if (!Net.ip(this).isEmpty()) Net.send(this, "http://" + Net.ip(this) + ":8080/relay/off");
+                Relay.clear(this);
+                prefs.edit().remove("active_ip").apply();
+                showRelay();
+            }).setNegativeButton("رجوع", null).show());
+
         toggle(R.id.swVolKeys, "vol_keys", true);
         toggle(R.id.swVibrate, "vibrate", true);
         toggle(R.id.swLive, "live_type", false);
@@ -92,6 +127,12 @@ public class SettingsActivity extends BaseActivity {
             String pin = Net.pin(this);
             ((TextView) findViewById(R.id.pinText)).setText(pin.isEmpty() ? "غير مُدخل" : "••" + pin.substring(Math.max(0, pin.length() - 2)));
         }
+    }
+
+    private void showRelay() {
+        ((TextView) findViewById(R.id.relayStatus)).setText(Relay.configured(this)
+            ? "مربوط ✓ · عندما تكون خارج المنزل يتصل الريموت عبر الإنترنت تلقائياً (مشفّر من طرف لطرف)"
+            : "أنشئ قاعدة بيانات Firebase مجانية والصق رابطها هنا، ثم اضغط «ربط» وأنت في المنزل.");
     }
 
     /** أول اتصال: يطلب الموافقة من التلفاز إن كان الجوال جديداً */

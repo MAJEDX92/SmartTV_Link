@@ -165,7 +165,8 @@ public class MainActivity extends BaseActivity {
         if (!Net.configured(MainActivity.this)) setStatus(null);
         else new Thread(() -> {
             final String[] r = Net.resolve(MainActivity.this);
-            runOnUiThread(() -> setStatus(r == null ? null : r[1] + (Net.isRemote(MainActivity.this) ? " · خارج المنزل" : "")));
+            runOnUiThread(() -> setStatus(r == null ? null : r[1]
+                + (Net.viaRelay(MainActivity.this) ? " · عبر الإنترنت" : Net.isRemote(MainActivity.this) ? " · خارج المنزل" : "")));
         }).start();
         handler.postDelayed(this, 5000);
     }};

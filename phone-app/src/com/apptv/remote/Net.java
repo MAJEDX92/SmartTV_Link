@@ -35,13 +35,22 @@ public final class Net {
     public static String pin(Context c) { return prefs(c).getString("pin", ""); }
 
     /** العنوان المستخدم الآن: المنزل إن كان متاحاً، وإلا من الخارج */
+    public static final String RELAY = "relay";
+
     public static String active(Context c) {
         String a = prefs(c).getString("active_ip", "");
+        if (a.equals(RELAY) && Relay.configured(c)) return RELAY;
         return a.isEmpty() || (!a.equals(ip(c)) && !a.equals(remote(c))) ? (ip(c).isEmpty() ? remote(c) : ip(c)) : a;
     }
-    public static boolean isRemote(Context c) { return !remote(c).isEmpty() && active(c).equals(remote(c)) && !remote(c).equals(ip(c)); }
-    public static boolean configured(Context c) { return !ip(c).isEmpty() || !remote(c).isEmpty(); }
-    public static String base(Context c) { return "http://" + active(c) + ":8080/"; }
+    public static boolean viaRelay(Context c) { return RELAY.equals(active(c)); }
+    public static boolean isRemote(Context c) {
+        return viaRelay(c) || (!remote(c).isEmpty() && active(c).equals(remote(c)) && !remote(c).equals(ip(c)));
+    }
+    public static boolean configured(Context c) { return !ip(c).isEmpty() || !remote(c).isEmpty() || Relay.configured(c); }
+    public static String base(Context c) {
+        if (viaRelay(c)) { Relay.ensureProxy(c); return "http://127.0.0.1:" + Relay.PORT + "/"; }
+        return "http://" + active(c) + ":8080/";
+    }
 
     /** يختار تلقائياً: Wi-Fi المنزل أولاً ثم الوصول من الخارج. يعيد [العنوان، اسم التلفاز] أو null */
     public static String[] resolve(Context c) {
@@ -50,6 +59,12 @@ public final class Net {
         if (name != null) { prefs(c).edit().putString("active_ip", home).apply(); return new String[]{home, name}; }
         name = out.isEmpty() ? null : ping(out, 3500);
         if (name != null) { prefs(c).edit().putString("active_ip", out).apply(); return new String[]{out, name}; }
+        // عبر الإنترنت (مدمج في التطبيق)
+        if (Relay.configured(c)) {
+            Relay.ensureProxy(c);
+            name = ping("127.0.0.1", Relay.PORT, 15000);
+            if (name != null) { prefs(c).edit().putString("active_ip", RELAY).apply(); return new String[]{RELAY, name}; }
+        }
         return null;
     }
 
@@ -127,13 +142,15 @@ public final class Net {
     }
 
     /** فحص سريع: يعيد اسم التلفاز إن كان تطبيق TV_M92 يعمل على هذا العنوان. */
-    public static String ping(String ip, int timeout) {
+    public static String ping(String ip, int timeout) { return ping(ip, 8080, timeout); }
+
+    public static String ping(String ip, int port, int timeout) {
         HttpURLConnection c = null;
         try {
             Socket s = new Socket();
-            s.connect(new InetSocketAddress(ip, 8080), timeout);
+            s.connect(new InetSocketAddress(ip, port), Math.min(timeout, 3000));
             s.close();
-            c = (HttpURLConnection) new URL("http://" + ip + ":8080/ping").openConnection();
+            c = (HttpURLConnection) new URL("http://" + ip + ":" + port + "/ping").openConnection();
             c.setConnectTimeout(timeout); c.setReadTimeout(timeout * 2);
             if (c.getResponseCode() != 200) return null;
             String body = readAll(c.getInputStream()).trim();

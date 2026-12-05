@@ -43,8 +43,13 @@ public class SettingsActivity extends BaseActivity {
 
         Ui.section(this, list, "الاتصال");
         Ui.row(this, list, R.drawable.ic_tv, "عنوان التلفاز", "اكتبه في Remote M92 أو استخدم البحث التلقائي", MainActivity.getIp() + ":8080");
+        row(R.drawable.ic_cast, "الاتصال عبر الإنترنت", Relay.configured(this)
+                ? "مشفّر · يعمل من أي مكان · اضغط لإلغاء الربط" : "يُفعّل من إعدادات الريموت وأنت في المنزل",
+            Relay.status, v -> {
+            if (Relay.configured(this)) confirm("إلغاء الاتصال عبر الإنترنت؟ ستحتاج ربطه من جديد.", () -> { Relay.disable(this); build(); });
+        });
         String ts = MainActivity.getTailscaleIp();
-        row(R.drawable.ic_cast, "الوصول من خارج المنزل", ts != null ? "اكتب هذا العنوان في إعدادات الريموت › من خارج المنزل"
+        if (ts != null) row(R.drawable.ic_cast, "Tailscale (اختياري)", ts != null ? "اكتب هذا العنوان في إعدادات الريموت › من خارج المنزل"
                 : "ثبّت Tailscale على التلفاز والجوال بنفس الحساب", ts != null ? ts : "غير مفعّل", v -> {
             android.content.Intent i = getPackageManager().getLeanbackLaunchIntentForPackage("com.tailscale.ipn");
             if (i == null) i = getPackageManager().getLaunchIntentForPackage("com.tailscale.ipn");

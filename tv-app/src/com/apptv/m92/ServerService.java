@@ -51,6 +51,7 @@ public class ServerService extends Service {
         else startForeground(1, n);
         running = true;
         main.post(updateLoop);
+        Relay.start(this);
         new Thread(() -> {
             try {
                 server = new ServerSocket();
@@ -80,6 +81,7 @@ public class ServerService extends Service {
 
     @Override public void onDestroy() {
         main.removeCallbacksAndMessages(null);
+        Relay.stop();
         running = false;
         try { if (server != null) server.close(); } catch (Exception ignored) {}
         super.onDestroy();
@@ -242,6 +244,17 @@ public class ServerService extends Service {
                     break;
                 }
                 // ---------- مزايا ----------
+                // ---------- الاتصال من خارج المنزل ----------
+                case "/relay/setup": {
+                    // الربط يتم من داخل المنزل فقط (ليس عبر الإنترنت)
+                    if (s.getInetAddress().isLoopbackAddress() || q.get("url") == null) { resp = "FAIL"; break; }
+                    resp = Relay.setup(this, q.get("url"));
+                    break;
+                }
+                case "/relay/off":
+                    if (s.getInetAddress().isLoopbackAddress()) { resp = "FAIL"; break; }
+                    Relay.disable(this);
+                    break;
                 case "/timer": resp = setSleepTimer(toInt(q.get("min"))); break;
                 case "/update": Updater.installHeadless(this); resp = "تأكد من نافذة التثبيت على التلفاز"; break;
                 case "/theme": Themes.set(this, toInt(q.get("v"))); break;
