@@ -120,7 +120,7 @@ public class ScreenCaptureService extends Service {
         Notification.Builder nb;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) nb = new Notification.Builder(this, "screen");
         else nb = new Notification.Builder(this);
-        return nb.setContentTitle("بث الشاشة يعمل").setSmallIcon(R.drawable.ic_screen).build();
+        return nb.setContentTitle("بث الشاشة يعمل").setSmallIcon(R.drawable.stat_screen).build();
     }
 
     @Override

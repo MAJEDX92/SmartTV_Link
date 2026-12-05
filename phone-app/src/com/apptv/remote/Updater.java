@@ -113,7 +113,7 @@ public final class Updater {
         Intent open = new Intent(c, MainActivity.class).putExtra("update", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, 11, open, PendingIntent.FLAG_UPDATE_CURRENT | immutable());
         Notification.Builder nb = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? new Notification.Builder(c, "updates") : new Notification.Builder(c);
-        nm.notify(9, nb.setSmallIcon(R.drawable.ic_update).setContentTitle("تحديث جديد متوفر · " + i.name)
+        nm.notify(9, nb.setSmallIcon(R.drawable.stat_update).setContentTitle("تحديث جديد متوفر · " + i.name)
             .setContentText(i.notes.isEmpty() ? "اضغط للتحديث الآن" : i.notes).setContentIntent(pi).setAutoCancel(true).build());
     }
 

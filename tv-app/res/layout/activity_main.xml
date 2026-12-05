@@ -6,21 +6,21 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
         <ImageView android:layout_width="50dp" android:layout_height="50dp" android:src="@drawable/ic_launcher"/>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="14dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TV M92" android:textColor="@color/text_primary" android:textSize="26sp" android:textStyle="bold"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="تحكّم بالتلفاز من جوالك" android:textColor="@color/text_secondary" android:textSize="13sp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TV M92" android:textColor="?attr/tText" android:textSize="26sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="تحكّم بالتلفاز من جوالك" android:textColor="?attr/tText2" android:textSize="13sp"/>
         </LinearLayout>
         <LinearLayout android:id="@+id/btnUpdate" android:layout_width="wrap_content" android:layout_height="52dp" android:orientation="horizontal" android:gravity="center_vertical"
             android:background="@drawable/bg_accent" android:paddingStart="16dp" android:paddingEnd="18dp" android:layout_marginEnd="12dp" android:focusable="true" android:clickable="true" android:visibility="gone">
-            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_update" android:tint="@color/on_accent"/>
-            <TextView android:id="@+id/updateText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="تحديث متوفر" android:textColor="@color/on_accent" android:textSize="15sp" android:textStyle="bold"/>
+            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_update" android:tint="?attr/tOnAccent"/>
+            <TextView android:id="@+id/updateText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="تحديث متوفر" android:textColor="?attr/tOnAccent" android:textSize="15sp" android:textStyle="bold"/>
         </LinearLayout>
         <LinearLayout android:id="@+id/btnReceived" android:layout_width="wrap_content" android:layout_height="52dp" android:orientation="horizontal" android:gravity="center_vertical"
             android:background="@drawable/bg_glass_btn" android:paddingStart="18dp" android:paddingEnd="14dp" android:focusable="true" android:clickable="true">
             <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_inbox"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:text="الملفات المستلمة" android:textColor="@color/text_primary" android:textSize="15sp"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:text="الملفات المستلمة" android:textColor="?attr/tText" android:textSize="15sp"/>
             <TextView android:id="@+id/receivedBadge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:minWidth="24dp"
                 android:gravity="center" android:background="@drawable/bg_badge" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="2dp" android:paddingBottom="2dp"
-                android:textColor="@color/on_accent" android:textSize="12sp" android:textStyle="bold" android:visibility="gone"/>
+                android:textColor="?attr/tOnAccent" android:textSize="12sp" android:textStyle="bold" android:visibility="gone"/>
         </LinearLayout>
         <ImageButton android:id="@+id/btnSettings" style="@style/Glass.Round" android:layout_width="52dp" android:layout_height="52dp" android:layout_marginStart="12dp"
             android:padding="14dp" android:src="@drawable/ic_settings" android:contentDescription="الإعدادات"/>
@@ -30,17 +30,17 @@
         <!-- بطاقة الاتصال -->
         <LinearLayout style="@style/Glass.Card" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.8" android:layout_marginBottom="0dp" android:padding="24dp">
             <TextView style="@style/Glass.Title" android:text="للاتصال من Remote M92"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="عنوان التلفاز" android:textColor="@color/text_secondary" android:textSize="13sp"/>
-            <TextView android:id="@+id/ipText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="28sp" android:textStyle="bold" android:textDirection="ltr"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="عنوان التلفاز" android:textColor="?attr/tText2" android:textSize="13sp"/>
+            <TextView android:id="@+id/ipText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="?attr/tText" android:textSize="28sp" android:textStyle="bold" android:textDirection="ltr"/>
             <TextView android:id="@+id/remoteText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="?attr/tTitle" android:textSize="14sp" android:visibility="gone"/>
             <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1AFFFFFF" android:layout_marginTop="16dp" android:layout_marginBottom="16dp"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="رمز الاقتران" android:textColor="@color/text_secondary" android:textSize="13sp"/>
-            <TextView android:id="@+id/pinText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="44sp" android:textStyle="bold" android:letterSpacing="0.35" android:textDirection="ltr"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="رمز الاقتران" android:textColor="?attr/tText2" android:textSize="13sp"/>
+            <TextView android:id="@+id/pinText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="?attr/tText" android:textSize="44sp" android:textStyle="bold" android:letterSpacing="0.35" android:textDirection="ltr"/>
             <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                <TextView android:id="@+id/chipServer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:textColor="@color/text_primary" android:textSize="12sp"/>
-                <TextView android:id="@+id/chipAccess" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:textColor="@color/text_primary" android:textSize="12sp"/>
-                <TextView android:id="@+id/chipMirror" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:textColor="@color/text_primary" android:textSize="12sp"/>
+                <TextView android:id="@+id/chipServer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:textColor="?attr/tText" android:textSize="12sp"/>
+                <TextView android:id="@+id/chipAccess" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:textColor="?attr/tText" android:textSize="12sp"/>
+                <TextView android:id="@+id/chipMirror" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:textColor="?attr/tText" android:textSize="12sp"/>
             </LinearLayout>
         </LinearLayout>
 
@@ -49,26 +49,26 @@
             <TextView style="@style/Glass.Title" android:layout_marginStart="6dp" android:textSize="15sp" android:text="المكتبة"/>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
                 <LinearLayout android:id="@+id/libVideos" style="@style/Glass.Tile" android:paddingTop="26dp" android:paddingBottom="22dp">
-                    <ImageView android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/ic_video"/>
+                    <ImageView android:background="@drawable/badge_rose" style="@style/Glass.TileIcon" android:layout_width="58dp" android:layout_height="58dp" android:padding="14dp" android:src="@drawable/ic_video"/>
                     <TextView style="@style/Glass.TileLabel" android:layout_marginTop="12dp" android:textSize="17sp" android:textStyle="bold" android:text="الفيديو"/>
-                    <TextView android:id="@+id/countVideos" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textColor="@color/text_secondary" android:textSize="12sp"/>
+                    <TextView android:id="@+id/countVideos" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textColor="?attr/tText2" android:textSize="12sp"/>
                 </LinearLayout>
                 <LinearLayout android:id="@+id/libPictures" style="@style/Glass.Tile" android:paddingTop="26dp" android:paddingBottom="22dp">
-                    <ImageView android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/ic_image"/>
+                    <ImageView android:background="@drawable/badge_green" style="@style/Glass.TileIcon" android:layout_width="58dp" android:layout_height="58dp" android:padding="14dp" android:src="@drawable/ic_image"/>
                     <TextView style="@style/Glass.TileLabel" android:layout_marginTop="12dp" android:textSize="17sp" android:textStyle="bold" android:text="الصور"/>
-                    <TextView android:id="@+id/countPictures" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textColor="@color/text_secondary" android:textSize="12sp"/>
+                    <TextView android:id="@+id/countPictures" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textColor="?attr/tText2" android:textSize="12sp"/>
                 </LinearLayout>
             </LinearLayout>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
                 <LinearLayout android:id="@+id/libMusic" style="@style/Glass.Tile" android:paddingTop="26dp" android:paddingBottom="22dp">
-                    <ImageView android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/ic_music"/>
+                    <ImageView android:background="@drawable/badge_orange" style="@style/Glass.TileIcon" android:layout_width="58dp" android:layout_height="58dp" android:padding="14dp" android:src="@drawable/ic_music"/>
                     <TextView style="@style/Glass.TileLabel" android:layout_marginTop="12dp" android:textSize="17sp" android:textStyle="bold" android:text="الموسيقى"/>
-                    <TextView android:id="@+id/countMusic" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textColor="@color/text_secondary" android:textSize="12sp"/>
+                    <TextView android:id="@+id/countMusic" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textColor="?attr/tText2" android:textSize="12sp"/>
                 </LinearLayout>
                 <LinearLayout android:id="@+id/libDocuments" style="@style/Glass.Tile" android:paddingTop="26dp" android:paddingBottom="22dp">
-                    <ImageView android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/ic_doc"/>
+                    <ImageView android:background="@drawable/badge_blue" style="@style/Glass.TileIcon" android:layout_width="58dp" android:layout_height="58dp" android:padding="14dp" android:src="@drawable/ic_doc"/>
                     <TextView style="@style/Glass.TileLabel" android:layout_marginTop="12dp" android:textSize="17sp" android:textStyle="bold" android:text="المستندات"/>
-                    <TextView android:id="@+id/countDocuments" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textColor="@color/text_secondary" android:textSize="12sp"/>
+                    <TextView android:id="@+id/countDocuments" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textColor="?attr/tText2" android:textSize="12sp"/>
                 </LinearLayout>
             </LinearLayout>
             <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>

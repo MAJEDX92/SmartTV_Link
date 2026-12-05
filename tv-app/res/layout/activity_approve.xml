@@ -3,11 +3,11 @@
     <LinearLayout style="@style/Glass.Card" android:layout_width="560dp" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center_horizontal" android:padding="36dp">
         <ImageView android:layout_width="84dp" android:layout_height="84dp" android:padding="22dp" android:background="@drawable/bg_glass_circle" android:src="@drawable/ic_mouse"/>
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="جهاز جديد يطلب التحكم بالتلفاز"
-            android:textColor="@color/text_primary" android:textSize="22sp" android:textStyle="bold"/>
+            android:textColor="?attr/tText" android:textSize="22sp" android:textStyle="bold"/>
         <TextView android:id="@+id/deviceName" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp"
             android:textColor="?attr/tTitle" android:textSize="18sp" android:textDirection="ltr"/>
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="center"
-            android:text="اسمح فقط إذا كان هذا جوالك أو جوال شخص تثق به" android:textColor="@color/text_secondary" android:textSize="14sp"/>
+            android:text="اسمح فقط إذا كان هذا جوالك أو جوال شخص تثق به" android:textColor="?attr/tText2" android:textSize="14sp"/>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="26dp">
             <Button android:id="@+id/btnAllow" style="@style/Glass.Button.Accent" android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="12dp" android:text="سماح"/>
             <Button android:id="@+id/btnDeny" style="@style/Glass.Button" android:layout_width="0dp" android:layout_weight="1" android:text="رفض"/>

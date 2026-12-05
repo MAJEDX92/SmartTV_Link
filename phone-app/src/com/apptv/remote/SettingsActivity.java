@@ -94,15 +94,10 @@ public class SettingsActivity extends BaseActivity {
         showDays();
 
         // المظهر
-        Button theme = findViewById(R.id.btnTheme);
-        theme.setText("الثيم: " + Themes.NAMES[Themes.index(this)]);
-        theme.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("اختر الثيم")
-            .setSingleChoiceItems(Themes.NAMES, Themes.index(this), (d, w) -> {
-                d.dismiss();
-                Themes.set(this, w);
-                if (Net.configured(this)) Net.send(this, Net.base(this) + "theme?v=" + w); // نفس الثيم على التلفاز
-                recreate();
-            }).show());
+        ((android.widget.FrameLayout) findViewById(R.id.themeHolder)).addView(ThemePicker.build(this, (t, f) -> {
+            if (Net.configured(this)) Net.send(this, Net.base(this) + "theme?v=" + t + "&f=" + f); // نفس الثيم على التلفاز
+            recreate();
+        }));
 
         // التحديثات
         ((TextView) findViewById(R.id.versionText)).setText("الإصدار الحالي: " + Updater.currentName(this));

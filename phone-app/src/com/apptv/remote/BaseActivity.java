@@ -3,18 +3,19 @@ package com.apptv.remote;
 import android.app.Activity;
 import android.os.Bundle;
 
-/** كل الشاشات ترث منها لتطبيق الثيم المختار وإعادة الرسم عند تغييره. */
+/** كل الشاشات ترث منها لتطبيق الثيم ولون الإطار وإعادة الرسم عند تغييرهما. */
 public class BaseActivity extends Activity {
-    private int themeAtCreate;
+    private int stamp;
 
     @Override protected void onCreate(Bundle b) {
-        themeAtCreate = Themes.index(this);
+        stamp = Themes.stamp(this);
         setTheme(Themes.res(this));
+        if (Themes.frame(this) > 0) getTheme().applyStyle(Themes.FRAMES[Themes.frame(this)], true);
         super.onCreate(b);
     }
 
     @Override protected void onResume() {
         super.onResume();
-        if (Themes.index(this) != themeAtCreate) recreate();
+        if (Themes.stamp(this) != stamp) recreate();
     }
 }

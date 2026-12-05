@@ -4,17 +4,17 @@
     <ImageView android:id="@+id/imageView" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:visibility="gone"/>
     <ScrollView android:id="@+id/textScroll" android:layout_width="match_parent" android:layout_height="match_parent" android:focusable="true" android:visibility="gone"
         android:paddingStart="80dp" android:paddingEnd="80dp" android:paddingTop="48dp" android:paddingBottom="48dp" android:background="@drawable/bg_app">
-        <TextView android:id="@+id/textView" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="18sp" android:lineSpacingExtra="6dp" android:textIsSelectable="false"/>
+        <TextView android:id="@+id/textView" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/tText" android:textSize="18sp" android:lineSpacingExtra="6dp" android:textIsSelectable="false"/>
     </ScrollView>
     <LinearLayout android:id="@+id/infoCard" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:orientation="vertical" android:gravity="center"
         android:background="@drawable/bg_glass" android:paddingStart="48dp" android:paddingEnd="48dp" android:paddingTop="36dp" android:paddingBottom="32dp" android:minWidth="420dp" android:visibility="gone">
         <ImageView android:id="@+id/infoIcon" android:layout_width="84dp" android:layout_height="84dp" android:padding="20dp" android:background="@drawable/bg_glass_circle"/>
-        <TextView android:id="@+id/infoTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:maxWidth="560dp" android:gravity="center" android:textColor="@color/text_primary" android:textSize="22sp" android:textStyle="bold"/>
-        <TextView android:id="@+id/infoSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center" android:textColor="@color/text_secondary" android:textSize="15sp"/>
+        <TextView android:id="@+id/infoTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:maxWidth="560dp" android:gravity="center" android:textColor="?attr/tText" android:textSize="22sp" android:textStyle="bold"/>
+        <TextView android:id="@+id/infoSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center" android:textColor="?attr/tText2" android:textSize="15sp"/>
     </LinearLayout>
     <LinearLayout android:id="@+id/bar" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:layout_margin="32dp" android:orientation="horizontal" android:gravity="center_vertical"
         android:background="@drawable/bg_toast" android:paddingStart="24dp" android:paddingEnd="24dp" android:paddingTop="14dp" android:paddingBottom="14dp">
-        <TextView android:id="@+id/barTitle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="@color/text_primary" android:textSize="16sp" android:singleLine="true" android:ellipsize="middle"/>
-        <TextView android:id="@+id/barSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:textColor="@color/text_secondary" android:textSize="14sp" android:textDirection="ltr"/>
+        <TextView android:id="@+id/barTitle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="#F5F5F5" android:textSize="16sp" android:singleLine="true" android:ellipsize="middle"/>
+        <TextView android:id="@+id/barSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:textColor="#A1A1AA" android:textSize="14sp" android:textDirection="ltr"/>
     </LinearLayout>
 </FrameLayout>

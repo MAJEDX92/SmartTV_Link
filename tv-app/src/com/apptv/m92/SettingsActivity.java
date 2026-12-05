@@ -102,10 +102,7 @@ public class SettingsActivity extends BaseActivity {
             confirm("حذف كل الملفات من التلفاز نهائياً؟", () -> { deleteRec(Media.root()); Media.clearLog(this); toast("تم الحذف"); build(); }));
 
         Ui.section(this, list, "المظهر");
-        row(R.drawable.ic_palette, "الثيم", "يتغير فوراً · يمكن تغييره من الجوال أيضاً", Themes.NAMES[Themes.index(this)], v ->
-            new AlertDialog.Builder(this).setTitle("اختر الثيم").setSingleChoiceItems(Themes.NAMES, Themes.index(this), (d, w) -> {
-                d.dismiss(); Themes.set(this, w); recreate();
-            }).show());
+        list.addView(ThemePicker.build(this, (t, f) -> recreate()));
 
         Ui.section(this, list, "التحديثات");
         Updater.Info upd = Updater.cached(this);

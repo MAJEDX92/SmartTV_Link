@@ -5,12 +5,12 @@
         <ImageButton android:id="@+id/btnBack" style="@style/Glass.Round" android:layout_width="50dp" android:layout_height="50dp" android:padding="13dp" android:rotationY="180" android:src="@drawable/ic_left" android:contentDescription="رجوع"/>
         <ImageView android:id="@+id/titleIcon" android:layout_width="30dp" android:layout_height="30dp" android:layout_marginStart="16dp"/>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="12dp">
-            <TextView android:id="@+id/titleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="24sp" android:textStyle="bold"/>
-            <TextView android:id="@+id/subtitleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_secondary" android:textSize="13sp"/>
+            <TextView android:id="@+id/titleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="?attr/tText" android:textSize="24sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/subtitleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="?attr/tText2" android:textSize="13sp"/>
         </LinearLayout>
     </LinearLayout>
     <ScrollView android:id="@+id/listScroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <LinearLayout android:id="@+id/listContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
     </ScrollView>
-    <TextView android:id="@+id/emptyText" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:textColor="@color/text_secondary" android:textSize="16sp" android:lineSpacingExtra="6dp" android:visibility="gone"/>
+    <TextView android:id="@+id/emptyText" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:textColor="?attr/tText2" android:textSize="16sp" android:lineSpacingExtra="6dp" android:visibility="gone"/>
 </LinearLayout>

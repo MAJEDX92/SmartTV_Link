@@ -3,8 +3,8 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="16dp">
             <ImageButton android:id="@+id/btnBack" style="@style/Glass.Round" android:layout_width="46dp" android:layout_height="46dp" android:padding="12dp" android:rotationY="180" android:src="@drawable/ic_left" android:contentDescription="رجوع"/>
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="12dp">
-                <TextView android:id="@+id/titleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="20sp" android:textStyle="bold"/>
-                <TextView android:id="@+id/subtitleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_secondary" android:textSize="12sp" android:textDirection="locale"/>
+                <TextView android:id="@+id/titleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="?attr/tText" android:textSize="20sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/subtitleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="?attr/tText2" android:textSize="12sp" android:textDirection="locale"/>
             </LinearLayout>
             
         </LinearLayout>
@@ -12,7 +12,7 @@
         <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:orientation="vertical" android:gravity="center" android:alpha="0.7">
             <ImageView android:layout_width="56dp" android:layout_height="56dp" android:src="@drawable/ic_mouse"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center" android:lineSpacingExtra="6dp"
-                android:textColor="@color/text_secondary" android:textSize="13sp" android:text="حرّك إصبعك لتحريك المؤشر\nانقر مرة للضغط • إصبعان للتمرير"/>
+                android:textColor="?attr/tText2" android:textSize="13sp" android:text="حرّك إصبعك لتحريك المؤشر\nانقر مرة للضغط • إصبعان للتمرير"/>
         </LinearLayout>
     </FrameLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="12dp">

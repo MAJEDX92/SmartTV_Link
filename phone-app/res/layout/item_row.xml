@@ -3,8 +3,8 @@
     android:background="@drawable/bg_glass_btn" android:padding="12dp" android:layout_marginBottom="8dp" android:clickable="true" android:focusable="true">
     <ImageView android:id="@+id/rowIcon" android:layout_width="40dp" android:layout_height="40dp" android:padding="8dp" android:background="@drawable/bg_glass_circle" android:scaleType="fitCenter"/>
     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="12dp">
-        <TextView android:id="@+id/rowTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="15sp" android:maxLines="2" android:ellipsize="end"/>
-        <TextView android:id="@+id/rowSub" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_secondary" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:visibility="gone"/>
+        <TextView android:id="@+id/rowTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/tText" android:textSize="15sp" android:maxLines="2" android:ellipsize="end"/>
+        <TextView android:id="@+id/rowSub" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?attr/tText2" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:visibility="gone"/>
     </LinearLayout>
     <TextView android:id="@+id/rowBadge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="16sp" android:layout_marginStart="8dp"/>
 </LinearLayout>

@@ -257,7 +257,10 @@ public class ServerService extends Service {
                     break;
                 case "/timer": resp = setSleepTimer(toInt(q.get("min"))); break;
                 case "/update": Updater.installHeadless(this); resp = "تأكد من نافذة التثبيت على التلفاز"; break;
-                case "/theme": Themes.set(this, toInt(q.get("v"))); break;
+                case "/theme":
+                    Themes.set(this, toInt(q.get("v")));
+                    if (q.containsKey("f")) Themes.setFrame(this, toInt(q.get("f")));
+                    break;
                 case "/info": resp = "version=" + Updater.currentName(this) + "\ntimer=" + timerLeftMin(); break;
                 case "/apps": resp = listApps(); break;
                 case "/launch": resp = launchApp(q.get("pkg")) ? "OK" : "FAIL"; break;
@@ -554,7 +557,7 @@ public class ServerService extends Service {
 
     private Notification notif(String t, String b) {
         Notification.Builder nb = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? new Notification.Builder(this, "tv") : new Notification.Builder(this);
-        return nb.setContentTitle(t).setContentText(b).setSmallIcon(R.drawable.ic_tv).build();
+        return nb.setContentTitle(t).setContentText(b).setSmallIcon(R.drawable.stat_tv).build();
     }
 
     @Override public IBinder onBind(Intent i) { return null; }

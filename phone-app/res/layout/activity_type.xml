@@ -3,8 +3,8 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="16dp">
             <ImageButton android:id="@+id/btnBack" style="@style/Glass.Round" android:layout_width="46dp" android:layout_height="46dp" android:padding="12dp" android:rotationY="180" android:src="@drawable/ic_left" android:contentDescription="رجوع"/>
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="12dp">
-                <TextView android:id="@+id/titleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="20sp" android:textStyle="bold"/>
-                <TextView android:id="@+id/subtitleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_secondary" android:textSize="12sp" android:textDirection="locale"/>
+                <TextView android:id="@+id/titleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="?attr/tText" android:textSize="20sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/subtitleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="?attr/tText2" android:textSize="12sp" android:textDirection="locale"/>
             </LinearLayout>
             
         </LinearLayout>
@@ -20,6 +20,6 @@
             <Button android:id="@+id/btnMic" style="@style/Glass.Button" android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="8dp" android:drawableStart="@drawable/ic_mic" android:text="كتابة بالصوت"/>
             <Button android:id="@+id/btnYt" style="@style/Glass.Button" android:layout_width="0dp" android:layout_weight="1" android:drawableStart="@drawable/ic_video" android:text="بحث يوتيوب"/>
         </LinearLayout>
-        <Switch android:id="@+id/swLive" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="8dp" android:text="كتابة مباشرة أثناء الكتابة" android:textColor="@color/text_primary" android:textSize="14sp"/>
+        <Switch android:id="@+id/swLive" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="8dp" android:text="كتابة مباشرة أثناء الكتابة" android:textColor="?attr/tText" android:textSize="14sp"/>
     </LinearLayout>
 </LinearLayout>
