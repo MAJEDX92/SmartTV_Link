@@ -23,24 +23,26 @@ public final class Discovery {
 
     public static void scan(final Activity act, final Found onChosen) {
         if (scanning) return;
-        final String self = localIp();
-        if (self == null) { Net.toast(act, "اتصل بشبكة Wi-Fi أولاً"); return; }
+        Net.prefs(act); // يجهّز سياق الشبكة
+        final List<String> selves = localIps();
+        if (selves.isEmpty()) { Net.toast(act, "اتصل بشبكة Wi-Fi أو شغّل نقطة الاتصال أولاً"); return; }
         scanning = true;
         Net.toast(act, "جاري البحث عن التلفاز...");
-        final String prefix = self.substring(0, self.lastIndexOf('.') + 1);
         new Thread(() -> {
             final List<String[]> found = Collections.synchronizedList(new ArrayList<>());
             ExecutorService ex = Executors.newFixedThreadPool(48);
-            for (int i = 1; i < 255; i++) {
+            java.util.Set<String> prefixes = new java.util.LinkedHashSet<>();
+            for (String self : selves) prefixes.add(self.substring(0, self.lastIndexOf('.') + 1));
+            for (String prefix : prefixes) for (int i = 1; i < 255; i++) {
                 final String ip = prefix + i;
-                if (ip.equals(self)) continue;
+                if (selves.contains(ip)) continue;
                 ex.submit(() -> {
                     String name = Net.ping(ip, 700);
                     if (name != null) found.add(new String[]{ip, name});
                 });
             }
             ex.shutdown();
-            try { ex.awaitTermination(25, TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
+            try { ex.awaitTermination(40, TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
             act.runOnUiThread(() -> { scanning = false; show(act, found, onChosen); });
         }).start();
     }
@@ -65,18 +67,30 @@ public final class Discovery {
         if (onChosen != null) onChosen.chosen(tv[0], tv[1]);
     }
 
-    static String localIp() {
-        String fallback = null;
+    /**
+     * عناوين الجوال على الشبكات المحلية: Wi-Fi أولاً، ثم نقطة الاتصال إن كان الجوال هو المضيف.
+     * نتجاهل بيانات الجوال (rmnet/ccmni) والـ VPN.
+     */
+    static List<String> localIps() {
+        List<String> wifi = new ArrayList<>(), hotspot = new ArrayList<>(), other = new ArrayList<>();
         try {
             for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
                 if (!ni.isUp() || ni.isLoopback()) continue;
+                String n = ni.getName().toLowerCase();
+                if (n.startsWith("rmnet") || n.startsWith("ccmni") || n.startsWith("clat") || n.startsWith("v4-")
+                        || n.startsWith("tun") || n.startsWith("ipsec") || n.startsWith("dummy") || n.startsWith("ppp")) continue;
                 for (InetAddress a : Collections.list(ni.getInetAddresses())) {
-                    if (!(a instanceof Inet4Address)) continue;
-                    if (ni.getName().startsWith("wlan")) return a.getHostAddress();
-                    if (fallback == null && a.isSiteLocalAddress()) fallback = a.getHostAddress();
+                    if (!(a instanceof Inet4Address) || !Net.isPrivate(a.getHostAddress())) continue;
+                    String ip = a.getHostAddress();
+                    if (n.startsWith("ap") || n.startsWith("swlan") || n.startsWith("softap") || n.startsWith("rndis") || n.startsWith("bt-pan")) hotspot.add(ip);
+                    else if (n.startsWith("wlan") || n.startsWith("eth")) wifi.add(ip);
+                    else other.add(ip);
                 }
             }
         } catch (Exception ignored) {}
-        return fallback;
+        List<String> all = new ArrayList<>(wifi);
+        all.addAll(hotspot);
+        all.addAll(other);
+        return all.size() > 3 ? all.subList(0, 3) : all;
     }
 }

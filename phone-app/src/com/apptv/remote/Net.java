@@ -27,7 +27,61 @@ public final class Net {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static boolean pinDialogShown = false;
 
-    public static SharedPreferences prefs(Context c) { return c.getSharedPreferences("Settings", Context.MODE_PRIVATE); }
+    private static volatile Context app;
+
+    public static SharedPreferences prefs(Context c) {
+        if (app == null) app = c.getApplicationContext();
+        return c.getSharedPreferences("Settings", Context.MODE_PRIVATE);
+    }
+
+    // ================= العمل بدون إنترنت =================
+    // إذا كانت شبكة Wi-Fi بلا إنترنت، أندرويد قد يرسل اتصالات التطبيق عبر بيانات الجوال فلا يصل للتلفاز.
+    // لذلك نوجّه أي اتصال بعنوان داخل شبكة الـ Wi-Fi إلى الـ Wi-Fi مباشرة.
+
+    /** شبكة الـ Wi-Fi التي يقع العنوان داخلها، أو null (مثل نقطة اتصال الجوال نفسه أو الإنترنت) */
+    static android.net.Network lanNetwork(String host) {
+        Context c = app;
+        if (c == null || android.os.Build.VERSION.SDK_INT < 23 || !isPrivate(host)) return null;
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+            byte[] target = java.net.InetAddress.getByName(host).getAddress();
+            for (android.net.Network n : cm.getAllNetworks()) {
+                android.net.NetworkCapabilities nc = cm.getNetworkCapabilities(n);
+                if (nc == null || !nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)) continue;
+                android.net.LinkProperties lp = cm.getLinkProperties(n);
+                if (lp == null) continue;
+                for (android.net.LinkAddress la : lp.getLinkAddresses()) {
+                    byte[] mine = la.getAddress().getAddress();
+                    if (mine.length == 4 && sameSubnet(mine, target, la.getPrefixLength())) return n;
+                }
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
+
+    private static boolean sameSubnet(byte[] a, byte[] b, int prefix) {
+        for (int i = 0; i < 4; i++) {
+            int bits = Math.max(0, Math.min(8, prefix - i * 8));
+            int mask = bits == 0 ? 0 : (0xFF << (8 - bits)) & 0xFF;
+            if ((a[i] & mask) != (b[i] & mask)) return false;
+        }
+        return true;
+    }
+
+    /** عناوين الشبكات المنزلية فقط (وليس Tailscale أو الإنترنت) */
+    static boolean isPrivate(String host) {
+        if (!host.matches("\\d+\\.\\d+\\.\\d+\\.\\d+")) return false;
+        String[] p = host.split("\\.");
+        int a = Integer.parseInt(p[0]), b = Integer.parseInt(p[1]);
+        return a == 10 || (a == 192 && b == 168) || (a == 172 && b >= 16 && b <= 31);
+    }
+
+    /** يفتح الاتصال عبر الـ Wi-Fi إن كان العنوان داخله */
+    static HttpURLConnection connect(String url) throws Exception {
+        URL u = new URL(url);
+        android.net.Network n = lanNetwork(u.getHost());
+        return (HttpURLConnection) (n != null ? n.openConnection(u) : u.openConnection());
+    }
     /** عنوان التلفاز داخل المنزل (Wi-Fi) */
     public static String ip(Context c) { return prefs(c).getString("tv_ip", "").trim(); }
     /** عنوان التلفاز من خارج المنزل (Tailscale) */
@@ -73,7 +127,7 @@ public final class Net {
     }
 
     public static HttpURLConnection open(Context c, String url) throws Exception {
-        HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
+        HttpURLConnection con = connect(url);
         con.setConnectTimeout(3000);
         con.setReadTimeout(8000);
         con.setRequestProperty("X-Pin", pin(c));
@@ -147,10 +201,11 @@ public final class Net {
     public static String ping(String ip, int port, int timeout) {
         HttpURLConnection c = null;
         try {
-            Socket s = new Socket();
+            android.net.Network n = lanNetwork(ip);
+            Socket s = n != null ? n.getSocketFactory().createSocket() : new Socket();
             s.connect(new InetSocketAddress(ip, port), Math.min(timeout, 3000));
             s.close();
-            c = (HttpURLConnection) new URL("http://" + ip + ":" + port + "/ping").openConnection();
+            c = connect("http://" + ip + ":" + port + "/ping");
             c.setConnectTimeout(timeout); c.setReadTimeout(timeout * 2);
             if (c.getResponseCode() != 200) return null;
             String body = readAll(c.getInputStream()).trim();
