@@ -7,10 +7,10 @@ public final class Themes {
     private Themes() {}
 
     public static final int[] IDS = {
-        R.style.AppTheme_Graphite, R.style.AppTheme_Black, R.style.AppTheme_Midnight,
-        R.style.AppTheme_Gold, R.style.AppTheme_Emerald, R.style.AppTheme_Wine
+        R.style.AppTheme_Aurora, R.style.AppTheme_Neon, R.style.AppTheme_Sunset,
+        R.style.AppTheme_Ocean, R.style.AppTheme_Royal, R.style.AppTheme_Carbon
     };
-    public static final String[] NAMES = {"رمادي فخم", "أسود زجاجي", "أزرق ليلي", "ذهبي ملكي", "زمردي", "عنابي"};
+    public static final String[] NAMES = {"شفق قطبي", "نيون", "غروب", "محيط", "ملكي", "كربون"};
 
     public static int index(Context c) {
         int i = Net.prefs(c).getInt("theme", 0);

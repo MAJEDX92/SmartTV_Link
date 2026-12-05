@@ -20,7 +20,7 @@ public class ShareActivity extends Activity {
     }
 
     private void handle(Intent in) {
-        if (Net.ip(this).isEmpty()) { Net.toast(this, "افتح Remote M92 واحفظ IP التلفاز أولاً"); return; }
+        if (!Net.configured(this)) { Net.toast(this, "افتح Remote M92 واحفظ IP التلفاز أولاً"); return; }
         String action = in.getAction();
         if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
             ArrayList<Uri> uris = in.getParcelableArrayListExtra(Intent.EXTRA_STREAM);

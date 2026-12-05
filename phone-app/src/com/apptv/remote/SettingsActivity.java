@@ -26,11 +26,17 @@ public class SettingsActivity extends BaseActivity {
 
         ipInput = findViewById(R.id.ipInput);
         ipInput.setText(Net.ip(this));
+        final EditText remoteInput = findViewById(R.id.remoteInput);
+        remoteInput.setText(Net.remote(this));
         findViewById(R.id.btnSaveIp).setOnClickListener(v -> {
-            prefs.edit().putString("tv_ip", ipInput.getText().toString().trim()).apply();
-            Net.toast(this, "تم حفظ العنوان");
+            prefs.edit().putString("tv_ip", ipInput.getText().toString().trim()).remove("active_ip").apply();
+            hello();
         });
-        findViewById(R.id.btnScan).setOnClickListener(v -> Discovery.scan(this, (ip, name) -> ipInput.setText(ip)));
+        findViewById(R.id.btnSaveRemote).setOnClickListener(v -> {
+            prefs.edit().putString("tv_remote", remoteInput.getText().toString().trim()).apply();
+            Net.toast(this, "تم الحفظ · يُستخدم تلقائياً عندما تكون خارج المنزل");
+        });
+        findViewById(R.id.btnScan).setOnClickListener(v -> Discovery.scan(this, (ip, name) -> { ipInput.setText(ip); hello(); }));
         findViewById(R.id.rowPin).setOnClickListener(v -> Net.askPin(this));
 
         toggle(R.id.swVolKeys, "vol_keys", true);
@@ -59,7 +65,7 @@ public class SettingsActivity extends BaseActivity {
             .setSingleChoiceItems(Themes.NAMES, Themes.index(this), (d, w) -> {
                 d.dismiss();
                 Themes.set(this, w);
-                if (!Net.ip(this).isEmpty()) Net.send(this, Net.base(this) + "theme?v=" + w); // نفس الثيم على التلفاز
+                if (Net.configured(this)) Net.send(this, Net.base(this) + "theme?v=" + w); // نفس الثيم على التلفاز
                 recreate();
             }).show());
 
@@ -73,7 +79,7 @@ public class SettingsActivity extends BaseActivity {
             });
         });
         findViewById(R.id.btnUpdateTv).setOnClickListener(v -> {
-            if (Net.ip(this).isEmpty()) { Net.toast(this, "اتصل بالتلفاز أولاً"); return; }
+            if (!Net.configured(this)) { Net.toast(this, "اتصل بالتلفاز أولاً"); return; }
             Net.get(this, Net.base(this) + "update", body -> new AlertDialog.Builder(this)
                 .setMessage("بدأ التلفاز بالبحث عن التحديث. إن وُجد ستظهر نافذة التثبيت على شاشة التلفاز، اضغط «تحديث» بالريموت.")
                 .setPositiveButton("حسناً", null).show());
@@ -86,6 +92,15 @@ public class SettingsActivity extends BaseActivity {
             String pin = Net.pin(this);
             ((TextView) findViewById(R.id.pinText)).setText(pin.isEmpty() ? "غير مُدخل" : "••" + pin.substring(Math.max(0, pin.length() - 2)));
         }
+    }
+
+    /** أول اتصال: يطلب الموافقة من التلفاز إن كان الجوال جديداً */
+    private void hello() {
+        new Thread(() -> {
+            String[] r = Net.resolve(this);
+            if (r == null) { Net.toast(this, "تعذر الوصول للتلفاز"); return; }
+            runOnUiThread(() -> Net.get(this, Net.base(this) + "info", body -> Net.toast(this, "متصل بـ " + r[1] + " ✓")));
+        }).start();
     }
 
     static String daysLabel(int d) {

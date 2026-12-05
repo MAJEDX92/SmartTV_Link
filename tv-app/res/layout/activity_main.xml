@@ -32,6 +32,7 @@
             <TextView style="@style/Glass.Title" android:text="للاتصال من Remote M92"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="عنوان التلفاز" android:textColor="@color/text_secondary" android:textSize="13sp"/>
             <TextView android:id="@+id/ipText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="28sp" android:textStyle="bold" android:textDirection="ltr"/>
+            <TextView android:id="@+id/remoteText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="?attr/tTitle" android:textSize="14sp" android:visibility="gone"/>
             <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#1AFFFFFF" android:layout_marginTop="16dp" android:layout_marginBottom="16dp"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="رمز الاقتران" android:textColor="@color/text_secondary" android:textSize="13sp"/>
             <TextView android:id="@+id/pinText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="44sp" android:textStyle="bold" android:letterSpacing="0.35" android:textDirection="ltr"/>

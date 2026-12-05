@@ -43,12 +43,27 @@ public class SettingsActivity extends BaseActivity {
 
         Ui.section(this, list, "الاتصال");
         Ui.row(this, list, R.drawable.ic_tv, "عنوان التلفاز", "اكتبه في Remote M92 أو استخدم البحث التلقائي", MainActivity.getIp() + ":8080");
+        String ts = MainActivity.getTailscaleIp();
+        row(R.drawable.ic_cast, "الوصول من خارج المنزل", ts != null ? "اكتب هذا العنوان في إعدادات الريموت › من خارج المنزل"
+                : "ثبّت Tailscale على التلفاز والجوال بنفس الحساب", ts != null ? ts : "غير مفعّل", v -> {
+            android.content.Intent i = getPackageManager().getLeanbackLaunchIntentForPackage("com.tailscale.ipn");
+            if (i == null) i = getPackageManager().getLaunchIntentForPackage("com.tailscale.ipn");
+            if (i != null) startActivity(i); else toast("ثبّت Tailscale من متجر Google Play على التلفاز");
+        });
         row(R.drawable.ic_refresh, "رمز الاقتران", "اضغط لإنشاء رمز جديد (سيُطلب من الجوال إدخاله)", Pin.get(this), v ->
             confirm("إنشاء رمز اقتران جديد؟ ستحتاج لإدخاله في الجوال مرة أخرى.", () -> { Pin.regenerate(this); build(); }));
         row(R.drawable.ic_power, "الخادم", "يستقبل أوامر الريموت على المنفذ 8080", ServerService.running ? "يعمل" : "متوقف", v -> {
             if (ServerService.running) stopService(new Intent(this, ServerService.class)); else MainActivity.startServer(this);
             handler.postDelayed(this::build, 400);
         });
+
+        Ui.section(this, list, "الأجهزة");
+        toggle(R.drawable.ic_check, "طلب موافقة للأجهزة الجديدة", "كل جوال جديد يحتاج «سماح» على التلفاز قبل أن يتحكم", "approve_devices");
+        java.util.List<String[]> devs = Devices.list(this);
+        if (devs.isEmpty()) Ui.row(this, list, R.drawable.ic_mouse, "لا توجد أجهزة مسموحة بعد", "اتصل من Remote M92 ووافق على الطلب", null);
+        for (final String[] dv : devs)
+            row(R.drawable.ic_mouse, dv[1], "مسموح · اضغط لإلغاء السماح", "✓", v ->
+                confirm("إلغاء سماح «" + dv[1] + "»؟ سيحتاج موافقة جديدة.", () -> { Devices.remove(this, dv[0]); build(); }));
 
         Ui.section(this, list, "الصلاحيات");
         row(R.drawable.ic_mouse, "خدمة التحكم", "مطلوبة للأسهم والكتابة والماوس وعرض الشاشة", acc ? "مفعّلة ✓" : "غير مفعّلة", v -> {

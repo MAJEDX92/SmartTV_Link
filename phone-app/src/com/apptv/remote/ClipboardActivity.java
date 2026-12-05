@@ -67,7 +67,7 @@ public class ClipboardActivity extends BaseActivity {
         new AlertDialog.Builder(this).setTitle(text.length() > 60 ? text.substring(0, 60) + "…" : text)
             .setItems(items.toArray(new String[0]), (d, w) -> {
                 String it = items.get(w);
-                if (Net.ip(this).isEmpty() && (it.startsWith("كتابته") || it.startsWith("فتح"))) { Net.toast(this, "احفظ IP التلفاز أولاً"); return; }
+                if (!Net.configured(this) && (it.startsWith("كتابته") || it.startsWith("فتح"))) { Net.toast(this, "احفظ IP التلفاز أولاً"); return; }
                 if (it.startsWith("كتابته")) {
                     Net.get(this, Net.base(this) + "type?v=" + Net.q(text), body ->
                         Net.toast(this, "NO_FIELD".equals(body.trim()) ? "حدد حقل كتابة على التلفاز أولاً" : "تمت الكتابة"));

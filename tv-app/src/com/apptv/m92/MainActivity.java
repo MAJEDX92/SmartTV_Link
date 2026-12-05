@@ -81,6 +81,10 @@ public class MainActivity extends BaseActivity {
 
     private void refresh() {
         ((TextView) findViewById(R.id.ipText)).setText(getIp());
+        String ts = getTailscaleIp();
+        TextView rt = findViewById(R.id.remoteText);
+        rt.setVisibility(ts != null ? View.VISIBLE : View.GONE);
+        if (ts != null) rt.setText("من خارج المنزل: " + ts);
         ((TextView) findViewById(R.id.pinText)).setText(Pin.get(this));
         chip(R.id.chipServer, ServerService.running, "الخادم يعمل", "الخادم متوقف");
         chip(R.id.chipAccess, TvAccessibilityService.instance != null, "التحكم مفعّل", "التحكم غير مفعّل");
@@ -113,6 +117,21 @@ public class MainActivity extends BaseActivity {
         t.setBackgroundResource(on ? R.drawable.bg_chip_on : R.drawable.bg_chip_off);
     }
 
+    /** عنوان Tailscale (100.64.0.0/10) للوصول من خارج المنزل، أو null */
+    static String getTailscaleIp() {
+        try {
+            for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                if (!ni.isUp()) continue;
+                for (InetAddress a : Collections.list(ni.getInetAddresses())) {
+                    if (!(a instanceof Inet4Address)) continue;
+                    byte[] b = a.getAddress();
+                    if ((b[0] & 0xFF) == 100 && (b[1] & 0xFF) >= 64 && (b[1] & 0xFF) <= 127) return a.getHostAddress();
+                }
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
+
     static String getIp() {
         String fallback = null;
         try {
@@ -122,7 +141,7 @@ public class MainActivity extends BaseActivity {
                     if (!(a instanceof Inet4Address)) continue;
                     String n = ni.getName();
                     if (n.startsWith("wlan") || n.startsWith("eth")) return a.getHostAddress();
-                    if (fallback == null) fallback = a.getHostAddress();
+                    if (fallback == null && a.isSiteLocalAddress()) fallback = a.getHostAddress();
                 }
             }
         } catch (Exception ignored) {}

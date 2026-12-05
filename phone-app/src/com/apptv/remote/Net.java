@@ -28,9 +28,30 @@ public final class Net {
     private static boolean pinDialogShown = false;
 
     public static SharedPreferences prefs(Context c) { return c.getSharedPreferences("Settings", Context.MODE_PRIVATE); }
+    /** عنوان التلفاز داخل المنزل (Wi-Fi) */
     public static String ip(Context c) { return prefs(c).getString("tv_ip", "").trim(); }
+    /** عنوان التلفاز من خارج المنزل (Tailscale) */
+    public static String remote(Context c) { return prefs(c).getString("tv_remote", "").trim(); }
     public static String pin(Context c) { return prefs(c).getString("pin", ""); }
-    public static String base(Context c) { return "http://" + ip(c) + ":8080/"; }
+
+    /** العنوان المستخدم الآن: المنزل إن كان متاحاً، وإلا من الخارج */
+    public static String active(Context c) {
+        String a = prefs(c).getString("active_ip", "");
+        return a.isEmpty() || (!a.equals(ip(c)) && !a.equals(remote(c))) ? (ip(c).isEmpty() ? remote(c) : ip(c)) : a;
+    }
+    public static boolean isRemote(Context c) { return !remote(c).isEmpty() && active(c).equals(remote(c)) && !remote(c).equals(ip(c)); }
+    public static boolean configured(Context c) { return !ip(c).isEmpty() || !remote(c).isEmpty(); }
+    public static String base(Context c) { return "http://" + active(c) + ":8080/"; }
+
+    /** يختار تلقائياً: Wi-Fi المنزل أولاً ثم الوصول من الخارج. يعيد [العنوان، اسم التلفاز] أو null */
+    public static String[] resolve(Context c) {
+        String home = ip(c), out = remote(c);
+        String name = home.isEmpty() ? null : ping(home, 1200);
+        if (name != null) { prefs(c).edit().putString("active_ip", home).apply(); return new String[]{home, name}; }
+        name = out.isEmpty() ? null : ping(out, 3500);
+        if (name != null) { prefs(c).edit().putString("active_ip", out).apply(); return new String[]{out, name}; }
+        return null;
+    }
 
     public static String q(String s) {
         try { return URLEncoder.encode(s, "UTF-8"); } catch (Exception e) { return s; }
@@ -41,7 +62,21 @@ public final class Net {
         con.setConnectTimeout(3000);
         con.setReadTimeout(8000);
         con.setRequestProperty("X-Pin", pin(c));
+        con.setRequestProperty("X-Device", deviceId(c));
+        con.setRequestProperty("X-Device-Name", q(android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL));
         return con;
+    }
+
+    /** معرّف ثابت لهذا الجوال (يوافق عليه التلفاز مرة واحدة) */
+    public static String deviceId(Context c) {
+        String id = prefs(c).getString("device_id", null);
+        if (id == null) { id = java.util.UUID.randomUUID().toString(); prefs(c).edit().putString("device_id", id).apply(); }
+        return id;
+    }
+
+    /** رسالة 403: بانتظار الموافقة على التلفاز */
+    public static void approval(Context c) {
+        toast(c, "بانتظار موافقتك على التلفاز · اضغط «سماح» بالريموت");
     }
 
     /** طلب GET؛ يستدعي onOk على خيط الواجهة عند النجاح. */
@@ -52,6 +87,7 @@ public final class Net {
                 c = open(act, url);
                 final int code = c.getResponseCode();
                 if (code == 401) { askPin(act); return; }
+                if (code == 403) { approval(act); return; }
                 final String body = code == 200 ? readAll(c.getInputStream()) : null;
                 act.runOnUiThread(() -> {
                     if (body != null) { if (onOk != null) onOk.done(body); }
@@ -82,7 +118,8 @@ public final class Net {
             try {
                 c = open(app, url);
                 int code = c.getResponseCode();
-                toast(app, code == 200 ? okMsg : code == 401 ? "رمز الاقتران غير صحيح. افتح Remote M92 وأدخله" : "فشل الإرسال (" + code + ")");
+                toast(app, code == 200 ? okMsg : code == 401 ? "رمز الاقتران غير صحيح. افتح Remote M92 وأدخله"
+                        : code == 403 ? "بانتظار موافقتك على التلفاز" : "فشل الإرسال (" + code + ")");
             } catch (Exception e) {
                 toast(app, "تعذر الاتصال بالتلفاز");
             } finally { if (c != null) c.disconnect(); }

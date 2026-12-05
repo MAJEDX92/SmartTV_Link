@@ -89,7 +89,7 @@ public class MainActivity extends BaseActivity {
         });
 
         // أول تشغيل: ابحث عن التلفاز تلقائياً
-        if (Net.ip(this).isEmpty()) handler.postDelayed(() -> Discovery.scan(this, (ip, name) -> setStatus(name)), 600);
+        if (!Net.configured(this)) handler.postDelayed(() -> Discovery.scan(this, (ip, name) -> setStatus(name)), 600);
     }
 
     @Override protected void onNewIntent(Intent intent) {
@@ -162,15 +162,17 @@ public class MainActivity extends BaseActivity {
 
     private final Runnable statusLoop = new Runnable() { public void run() {
         if (!visible) return;
-        final String ip = Net.ip(MainActivity.this);
-        if (ip.isEmpty()) setStatus(null);
-        else new Thread(() -> { final String name = Net.ping(ip, 1200); runOnUiThread(() -> setStatus(name)); }).start();
+        if (!Net.configured(MainActivity.this)) setStatus(null);
+        else new Thread(() -> {
+            final String[] r = Net.resolve(MainActivity.this);
+            runOnUiThread(() -> setStatus(r == null ? null : r[1] + (Net.isRemote(MainActivity.this) ? " · خارج المنزل" : "")));
+        }).start();
         handler.postDelayed(this, 5000);
     }};
 
     private void setStatus(String name) {
         statusDot.setBackgroundResource(name != null ? R.drawable.dot_on : R.drawable.dot_off);
-        statusText.setText(name != null ? name : Net.ip(this).isEmpty() ? "اضغط للاتصال" : "غير متصل");
+        statusText.setText(name != null ? name : !Net.configured(this) ? "اضغط للاتصال" : "غير متصل");
     }
 
     // ---------- الحافظة: أندرويد 10+ يسمح بقراءتها فقط والتطبيق في الواجهة ----------
@@ -197,7 +199,7 @@ public class MainActivity extends BaseActivity {
     // ---------- أزرار الصوت في الجوال تتحكم بالتلفاز ----------
     @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
         if ((keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN)
-                && prefs.getBoolean("vol_keys", true) && !Net.ip(this).isEmpty()) {
+                && prefs.getBoolean("vol_keys", true) && Net.configured(this)) {
             Net.send(this, Net.base(this) + "volume?v=" + (keyCode == KeyEvent.KEYCODE_VOLUME_UP ? "up" : "down"));
             return true;
         }
@@ -206,7 +208,7 @@ public class MainActivity extends BaseActivity {
 
     // ---------- مساعدات ----------
     private boolean connected() {
-        if (!Net.ip(this).isEmpty()) return true;
+        if (Net.configured(this)) return true;
         Net.toast(this, "اتصل بالتلفاز أولاً من الإعدادات");
         startActivity(new Intent(this, SettingsActivity.class));
         return false;

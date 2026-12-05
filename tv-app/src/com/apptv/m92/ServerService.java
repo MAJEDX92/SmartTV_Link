@@ -125,12 +125,29 @@ public class ServerService extends Service {
                 s.close();
                 return;
             }
+            // موافقة الأجهزة الجديدة: كل جوال يحتاج إذناً على التلفاز مرة واحدة
+            if (Devices.required(this)) {
+                String dev = headers.get("x-device");
+                if (dev == null || dev.isEmpty()) {
+                    send(os, 403, "text/plain", "UPDATE_APP".getBytes());
+                    s.close();
+                    return;
+                }
+                if (!Devices.isApproved(this, dev)) {
+                    String name = headers.get("x-device-name");
+                    Devices.request(launcher(), dev, name == null ? "" : URLDecoder.decode(name, "UTF-8"));
+                    send(os, 403, "text/plain", "APPROVAL".getBytes());
+                    s.close();
+                    return;
+                }
+            }
 
             String resp = "OK";
             TvAccessibilityService acc = TvAccessibilityService.instance;
             switch (path) {
                 case "/screenshot": {
                     byte[] frame = grabFrame();
+                    if (frame != null && "low".equals(q.get("q"))) frame = shrink(frame);
                     if (frame != null) { send(os, 200, "image/jpeg", frame); s.close(); return; }
                     resp = TvAccessibilityService.instance == null ? "NO_ACCESS" : "WAIT";
                     break;
@@ -329,10 +346,23 @@ public class ServerService extends Service {
         return sleepAt == 0 ? 0 : (int) Math.max(1, (sleepAt - System.currentTimeMillis()) / 60000L);
     }
 
+    /** نسخة أخف للعرض من خارج المنزل (توفير البيانات) */
+    private static byte[] shrink(byte[] jpeg) {
+        try {
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inSampleSize = 2;
+            Bitmap b = android.graphics.BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length, o);
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            b.compress(Bitmap.CompressFormat.JPEG, 45, bo);
+            b.recycle();
+            return bo.toByteArray();
+        } catch (Throwable t) { return jpeg; }
+    }
+
     private static int toInt(String s) { try { return Integer.parseInt(s.trim()); } catch (Exception e) { return 0; } }
 
     private void send(OutputStream os, int code, String type, byte[] body) throws Exception {
-        String status = code == 200 ? "OK" : code == 401 ? "Unauthorized" : "Not Found";
+        String status = code == 200 ? "OK" : code == 401 ? "Unauthorized" : code == 403 ? "Forbidden" : "Not Found";
         os.write(("HTTP/1.1 " + code + " " + status + "\r\nContent-Type: " + type + "\r\nContent-Length: " + body.length
                 + "\r\nConnection: close\r\n\r\n").getBytes());
         os.write(body);

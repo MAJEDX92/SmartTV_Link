@@ -6,75 +6,89 @@
         <item name="android:navigationBarColor">?attr/tBg3</item>
         <item name="android:colorAccent">?attr/tAccB</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
-        <item name="tBg1">#3A3A3F</item>
-        <item name="tBg2">#232326</item>
-        <item name="tBg3">#141416</item>
-        <item name="tGlow1">#26FFFFFF</item>
-        <item name="tGlow2">#1AD1D1D6</item>
-        <item name="tAccA">#FFFFFF</item>
-        <item name="tAccB">#C7C7CC</item>
-        <item name="tFocus">#FFFFFF</item>
+        <item name="tBg1">#0B1B2B</item>
+        <item name="tBg2">#101531</item>
+        <item name="tBg3">#1B0F2E</item>
+        <item name="tGlow1">#5522D3EE</item>
+        <item name="tGlow2">#55A855F7</item>
+        <item name="tAccA">#22D3EE</item>
+        <item name="tAccB">#A855F7</item>
+        <item name="tFocus">#22D3EE</item>
+        <item name="tStroke">#4022D3EE</item>
+        <item name="tTitle">#67E8F9</item>
     </style>
 
-    <style name="AppTheme.Graphite" parent="AppTheme">
-        <item name="tBg1">#3A3A3F</item>
-        <item name="tBg2">#232326</item>
-        <item name="tBg3">#141416</item>
-        <item name="tGlow1">#26FFFFFF</item>
-        <item name="tGlow2">#1AD1D1D6</item>
-        <item name="tAccA">#FFFFFF</item>
-        <item name="tAccB">#C7C7CC</item>
-        <item name="tFocus">#FFFFFF</item>
+    <style name="AppTheme.Aurora" parent="AppTheme">
+        <item name="tBg1">#0B1B2B</item>
+        <item name="tBg2">#101531</item>
+        <item name="tBg3">#1B0F2E</item>
+        <item name="tGlow1">#5522D3EE</item>
+        <item name="tGlow2">#55A855F7</item>
+        <item name="tAccA">#22D3EE</item>
+        <item name="tAccB">#A855F7</item>
+        <item name="tFocus">#22D3EE</item>
+        <item name="tStroke">#4022D3EE</item>
+        <item name="tTitle">#67E8F9</item>
     </style>
-    <style name="AppTheme.Black" parent="AppTheme">
-        <item name="tBg1">#121214</item>
-        <item name="tBg2">#0A0A0B</item>
-        <item name="tBg3">#050505</item>
-        <item name="tGlow1">#22FFFFFF</item>
-        <item name="tGlow2">#18BDBDBD</item>
-        <item name="tAccA">#FFFFFF</item>
-        <item name="tAccB">#C7C7CC</item>
-        <item name="tFocus">#FFFFFF</item>
+    <style name="AppTheme.Neon" parent="AppTheme">
+        <item name="tBg1">#07070C</item>
+        <item name="tBg2">#050508</item>
+        <item name="tBg3">#000000</item>
+        <item name="tGlow1">#4000E5FF</item>
+        <item name="tGlow2">#40FF2BD6</item>
+        <item name="tAccA">#00E5FF</item>
+        <item name="tAccB">#FF2BD6</item>
+        <item name="tFocus">#FF2BD6</item>
+        <item name="tStroke">#6600E5FF</item>
+        <item name="tTitle">#00E5FF</item>
     </style>
-    <style name="AppTheme.Midnight" parent="AppTheme">
-        <item name="tBg1">#13224A</item>
-        <item name="tBg2">#0A1430</item>
-        <item name="tBg3">#050914</item>
-        <item name="tGlow1">#552563EB</item>
-        <item name="tGlow2">#3338BDF8</item>
-        <item name="tAccA">#E0F2FE</item>
-        <item name="tAccB">#93C5FD</item>
-        <item name="tFocus">#93C5FD</item>
+    <style name="AppTheme.Sunset" parent="AppTheme">
+        <item name="tBg1">#2B1020</item>
+        <item name="tBg2">#1E0B1A</item>
+        <item name="tBg3">#0E0610</item>
+        <item name="tGlow1">#55FF7A45</item>
+        <item name="tGlow2">#44FF3D7F</item>
+        <item name="tAccA">#FFB86B</item>
+        <item name="tAccB">#FF5E7E</item>
+        <item name="tFocus">#FFB86B</item>
+        <item name="tStroke">#40FFB86B</item>
+        <item name="tTitle">#FFB86B</item>
     </style>
-    <style name="AppTheme.Gold" parent="AppTheme">
-        <item name="tBg1">#2A2313</item>
-        <item name="tBg2">#15110A</item>
-        <item name="tBg3">#070604</item>
+    <style name="AppTheme.Ocean" parent="AppTheme">
+        <item name="tBg1">#03263A</item>
+        <item name="tBg2">#04182A</item>
+        <item name="tBg3">#020C16</item>
+        <item name="tGlow1">#4414B8A6</item>
+        <item name="tGlow2">#330EA5E9</item>
+        <item name="tAccA">#5EEAD4</item>
+        <item name="tAccB">#38BDF8</item>
+        <item name="tFocus">#5EEAD4</item>
+        <item name="tStroke">#405EEAD4</item>
+        <item name="tTitle">#5EEAD4</item>
+    </style>
+    <style name="AppTheme.Royal" parent="AppTheme">
+        <item name="tBg1">#1E1036</item>
+        <item name="tBg2">#140A26</item>
+        <item name="tBg3">#0A0514</item>
         <item name="tGlow1">#40D4AF37</item>
-        <item name="tGlow2">#26B8860B</item>
+        <item name="tGlow2">#407C3AED</item>
         <item name="tAccA">#F7E7B4</item>
-        <item name="tAccB">#C9A227</item>
+        <item name="tAccB">#D4AF37</item>
         <item name="tFocus">#E9C46A</item>
+        <item name="tStroke">#50D4AF37</item>
+        <item name="tTitle">#E9C46A</item>
     </style>
-    <style name="AppTheme.Emerald" parent="AppTheme">
-        <item name="tBg1">#0B2E25</item>
-        <item name="tBg2">#061A15</item>
-        <item name="tBg3">#020A08</item>
-        <item name="tGlow1">#4010B981</item>
-        <item name="tGlow2">#2634D399</item>
-        <item name="tAccA">#D1FAE5</item>
-        <item name="tAccB">#6EE7B7</item>
-        <item name="tFocus">#6EE7B7</item>
-    </style>
-    <style name="AppTheme.Wine" parent="AppTheme">
-        <item name="tBg1">#3A0F1B</item>
-        <item name="tBg2">#1E070D</item>
-        <item name="tBg3">#0D0306</item>
-        <item name="tGlow1">#40E11D48</item>
-        <item name="tGlow2">#26FB7185</item>
-        <item name="tAccA">#FFE4E6</item>
-        <item name="tAccB">#FDA4AF</item>
-        <item name="tFocus">#FDA4AF</item>
+    <style name="AppTheme.Carbon" parent="AppTheme">
+        <item name="tBg1">#2A2A2E</item>
+        <item name="tBg2">#18181B</item>
+        <item name="tBg3">#0B0B0D</item>
+        <item name="tGlow1">#1AFFFFFF</item>
+        <item name="tGlow2">#18FF453A</item>
+        <item name="tAccA">#FFFFFF</item>
+        <item name="tAccB">#D4D4D8</item>
+        <item name="tFocus">#FF453A</item>
+        <item name="tStroke">#33FFFFFF</item>
+        <item name="tTitle">#FF6B5E</item>
     </style>
 
     <style name="Glass" />
@@ -89,7 +103,7 @@
     <style name="Glass.Title">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textColor">?attr/tTitle</item>
         <item name="android:textSize">13sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:layout_marginBottom">12dp</item>

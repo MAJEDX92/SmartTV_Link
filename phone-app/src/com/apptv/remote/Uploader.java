@@ -20,7 +20,7 @@ public final class Uploader {
 
     private static void send(final Context ctx, final Uri uri, final boolean cast) {
         final Context app = ctx.getApplicationContext();
-        if (Net.ip(app).isEmpty()) { Net.toast(app, "احفظ IP التلفاز في Remote M92 أولاً"); return; }
+        if (!Net.configured(app)) { Net.toast(app, "احفظ IP التلفاز في Remote M92 أولاً"); return; }
         final String[] info = info(app, uri);
         Net.toast(app, cast ? "جاري التجهيز للعرض..." : "جاري إرسال " + info[0]);
         new Thread(() -> {
@@ -39,7 +39,7 @@ public final class Uploader {
                 while ((r = is.read(buf)) != -1) os.write(buf, 0, r);
                 os.close(); is.close();
                 int code = c.getResponseCode();
-                Net.toast(app, code == 200 ? (cast ? "يُعرض الآن على التلفاز" : "✓ وصل " + info[0]) : code == 401 ? "رمز الاقتران غير صحيح" : "فشل الإرسال (" + code + ")");
+                Net.toast(app, code == 200 ? (cast ? "يُعرض الآن على التلفاز" : "✓ وصل " + info[0]) : code == 401 ? "رمز الاقتران غير صحيح" : code == 403 ? "بانتظار موافقتك على التلفاز" : "فشل الإرسال (" + code + ")");
             } catch (Exception e) {
                 Net.toast(app, "تعذر إرسال " + info[0]);
             } finally {
