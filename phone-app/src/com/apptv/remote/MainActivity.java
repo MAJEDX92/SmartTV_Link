@@ -57,6 +57,9 @@ public class MainActivity extends BaseActivity {
                 .setNegativeButton("إلغاء", null).show();
         });
 
+        findViewById(R.id.btnOpenTvApp).setOnClickListener(v -> {
+            if (connected()) Net.get(this, Net.base(this) + "home", body -> Net.toast(this, "تم فتح TV M92 على التلفاز"));
+        });
         findViewById(R.id.btnLink).setOnClickListener(v -> { if (connected()) askLink(); });
 
         findViewById(R.id.sendFileBtn).setOnClickListener(v -> {

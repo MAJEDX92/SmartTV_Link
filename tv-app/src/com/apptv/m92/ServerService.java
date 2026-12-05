@@ -262,6 +262,13 @@ public class ServerService extends Service {
                     if (q.containsKey("f")) Themes.setFrame(this, toInt(q.get("f")));
                     break;
                 case "/info": resp = "version=" + Updater.currentName(this) + "\ntimer=" + timerLeftMin(); break;
+                case "/home": {
+                    // يفتح واجهة TV M92 (مفيد مع واجهات مثل urTV التي لا تعرض كل التطبيقات)
+                    Intent i = new Intent(this, MainActivity.class);
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                    launcher().startActivity(i);
+                    break;
+                }
                 case "/apps": resp = listApps(); break;
                 case "/launch": resp = launchApp(q.get("pkg")) ? "OK" : "FAIL"; break;
                 case "/list": resp = listFiles(q.get("path")); break;
