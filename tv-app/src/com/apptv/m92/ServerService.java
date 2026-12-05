@@ -27,7 +27,10 @@ public class ServerService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        startForeground(1, createNotif("الخادم يعمل", "بانتظار الأوامر..."));
+        ensureChannel();
+        Notification n = createNotif("الخادم يعمل", "بانتظار الأوامر...");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) startForeground(1, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+        else startForeground(1, n);
         new Thread(new Runnable() {
             public void run() {
                 try {
@@ -167,9 +170,9 @@ public class ServerService extends Service {
     private void performMedia(String action) {
         int key = action.equals("playpause") ? 85 : action.equals("next") ? 87 : action.equals("prev") ? 88 : 0;
         if (key != 0) {
-            Intent i = new Intent(Intent.ACTION_MEDIA_BUTTON);
-            i.putExtra(Intent.EXTRA_KEY_EVENT, new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, key));
-            sendOrderedBroadcast(i, null);
+            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, key));
+            am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, key));
         }
     }
 
@@ -220,11 +223,16 @@ public class ServerService extends Service {
         showNotif("ملف", fn);
     }
 
-    private void showNotif(String t, String b) {
-        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+    private void ensureChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             nm.createNotificationChannel(new NotificationChannel("tv", "TV", NotificationManager.IMPORTANCE_HIGH));
         }
+    }
+
+    private void showNotif(String t, String b) {
+        ensureChannel();
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         nm.notify(2, createNotif(t, b));
     }
 

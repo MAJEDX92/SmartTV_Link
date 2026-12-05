@@ -30,50 +30,81 @@ public class ScreenCaptureService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        // يجب أن تبدأ الخدمة في الواجهة قبل طلب MediaProjection (Android 10+)
+        Notification n = createNotif();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) startForeground(3, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
+        else startForeground(3, n);
         try {
-            if (intent != null) {
+            if (intent != null && projection == null) {
                 Parcelable data = intent.getParcelableExtra("data");
                 if (data != null) {
                     MediaProjectionManager mgr = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
-                    projection = mgr.getMediaProjection(-1, (Intent) data);
-                    startCapture();
+                    projection = mgr.getMediaProjection(android.app.Activity.RESULT_OK, (Intent) data);
+                    if (projection != null) startCapture();
                 }
             }
-        } catch (Exception e) { }
-        startForeground(3, createNotif());
-        return START_STICKY;
+        } catch (Exception e) { android.util.Log.e("TV_M92", "capture start failed", e); }
+        return START_NOT_STICKY;
     }
 
     private void startCapture() {
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        dpi = dm.densityDpi;
+        // تصغير الدقة لتخفيف الحمل مع الحفاظ على نسبة الشاشة
+        float scale = 1280f / Math.max(dm.widthPixels, dm.heightPixels);
+        if (scale > 1f) scale = 1f;
+        w = Math.max(2, (int) (dm.widthPixels * scale));
+        h = Math.max(2, (int) (dm.heightPixels * scale));
+        projection.registerCallback(new MediaProjection.Callback() {
+            @Override public void onStop() {
+                if (display != null) display.release();
+                if (imageReader != null) imageReader.close();
+                latestFrame = null;
+            }
+        }, null);
         imageReader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2);
         display = projection.createVirtualDisplay("TV_Mirror", w, h, dpi,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, imageReader.getSurface(), null, null);
         imageReader.setOnImageAvailableListener(new ImageReader.OnImageAvailableListener() {
+            private long last = 0;
             @Override
             public void onImageAvailable(ImageReader reader) {
-                Image img = reader.acquireLatestImage();
-                if (img != null) {
-                    try {
-                        ByteBuffer buf = img.getPlanes()[0].getBuffer();
-                        byte[] bytes = new byte[buf.remaining()];
-                        buf.get(bytes);
-                        img.close();
-                        latestFrame = compress(bytes);
-                    } catch (Exception e) { }
+                Image img = null;
+                try {
+                    img = reader.acquireLatestImage();
+                    if (img == null) return;
+                    long now = System.currentTimeMillis();
+                    if (now - last < 200) return; // حد أقصى 5 صور في الثانية
+                    last = now;
+                    latestFrame = toJpeg(img);
+                } catch (Exception e) {
+                } finally {
+                    if (img != null) img.close();
                 }
             }
         }, null);
     }
 
-    private byte[] compress(byte[] raw) {
-        try {
-            Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-            ByteBuffer buf = ByteBuffer.wrap(raw);
-            bmp.copyPixelsFromBuffer(buf);
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            bmp.compress(Bitmap.CompressFormat.JPEG, 40, baos);
-            return baos.toByteArray();
-        } catch (Exception e) { return raw; }
+    // يراعي rowStride حتى لا تظهر الصورة مشوهة
+    private byte[] toJpeg(Image img) {
+        Image.Plane plane = img.getPlanes()[0];
+        ByteBuffer buf = plane.getBuffer();
+        int pixelStride = plane.getPixelStride();
+        int rowPadding = plane.getRowStride() - pixelStride * w;
+        Bitmap full = Bitmap.createBitmap(w + rowPadding / pixelStride, h, Bitmap.Config.ARGB_8888);
+        full.copyPixelsFromBuffer(buf);
+        Bitmap bmp = rowPadding == 0 ? full : Bitmap.createBitmap(full, 0, 0, w, h);
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        bmp.compress(Bitmap.CompressFormat.JPEG, 50, baos);
+        if (bmp != full) bmp.recycle();
+        full.recycle();
+        return baos.toByteArray();
+    }
+
+    @Override
+    public void onDestroy() {
+        if (projection != null) projection.stop();
+        super.onDestroy();
     }
 
     private Notification createNotif() {

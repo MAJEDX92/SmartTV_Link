@@ -35,14 +35,33 @@ public class TvAccessibilityService extends AccessibilityService {
         else if (code.equals("OK")) dispatchKey(KeyEvent.KEYCODE_DPAD_CENTER);
     }
 
+    // Android 13+ يدعم أوامر الأسهم مباشرة عبر خدمة إمكانية الوصول
     private void dispatchKey(int code) {
-        try { Runtime.getRuntime().exec(new String[]{"input", "keyevent", String.valueOf(code)}); } catch (Exception e) {}
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            int action = -1;
+            if (code == KeyEvent.KEYCODE_DPAD_UP) action = GLOBAL_ACTION_DPAD_UP;
+            else if (code == KeyEvent.KEYCODE_DPAD_DOWN) action = GLOBAL_ACTION_DPAD_DOWN;
+            else if (code == KeyEvent.KEYCODE_DPAD_LEFT) action = GLOBAL_ACTION_DPAD_LEFT;
+            else if (code == KeyEvent.KEYCODE_DPAD_RIGHT) action = GLOBAL_ACTION_DPAD_RIGHT;
+            else if (code == KeyEvent.KEYCODE_DPAD_CENTER) action = GLOBAL_ACTION_DPAD_CENTER;
+            if (action != -1 && performGlobalAction(action)) return;
+        }
+        // احتياط للأنظمة الأقدم: الضغط على العنصر المحدد
+        if (code == KeyEvent.KEYCODE_DPAD_CENTER) {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root != null) {
+                AccessibilityNodeInfo f = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
+                if (f == null) f = root.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY);
+                if (f != null) f.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+            }
+        }
     }
 
     public void typeText(String text) {
         AccessibilityNodeInfo node = getRootInActiveWindow();
         if (node != null) {
             AccessibilityNodeInfo focused = node.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
+            if (focused == null) focused = node.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY);
             if (focused != null) {
                 Bundle args = new Bundle();
                 args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
@@ -56,7 +75,7 @@ public class TvAccessibilityService extends AccessibilityService {
             cursor = new ImageView(this);
             cursor.setBackgroundColor(Color.parseColor("#FF0000")); // لون المؤشر (أحمر)
             int size = 30; // حجم المؤشر
-            lp = new WindowManager.LayoutParams(size, size, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
+            lp = new WindowManager.LayoutParams(size, size, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
             lp.gravity = Gravity.TOP | Gravity.LEFT;
             lp.x = 500; lp.y = 500;
             wm.addView(cursor, lp);

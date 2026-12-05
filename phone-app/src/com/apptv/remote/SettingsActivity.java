@@ -31,7 +31,7 @@ public class SettingsActivity extends Activity {
         
         list.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() { public void onItemClick(android.widget.AdapterView<?> p, View v, int pos, long id) {
             String key = keys.get(pos);
-            prefs.edit().putString(key + "_pinned", "true").apply();
+            prefs.edit().putBoolean(key + "_pinned", true).apply();
             Toast.makeText(SettingsActivity.this, "تم تثبيت النص بالدبوس 📌", Toast.LENGTH_SHORT).show();
             loadClipboard();
         }});
