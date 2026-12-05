@@ -17,6 +17,8 @@ public class TvAccessibilityService extends AccessibilityService {
     private ImageView cursor;
     private WindowManager.LayoutParams lp;
 
+    @Override public void onDestroy() { instance = null; super.onDestroy(); }
+
     @Override public void onServiceConnected() {
         instance = this;
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
@@ -33,6 +35,8 @@ public class TvAccessibilityService extends AccessibilityService {
         else if (code.equals("LEFT")) dispatchKey(KeyEvent.KEYCODE_DPAD_LEFT);
         else if (code.equals("RIGHT")) dispatchKey(KeyEvent.KEYCODE_DPAD_RIGHT);
         else if (code.equals("OK")) dispatchKey(KeyEvent.KEYCODE_DPAD_CENTER);
+        else if (code.equals("SLEEP") && android.os.Build.VERSION.SDK_INT >= 28) performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
+        else if (code.equals("NOTIFICATIONS")) performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
     }
 
     // Android 13+ يدعم أوامر الأسهم مباشرة عبر خدمة إمكانية الوصول
@@ -80,8 +84,8 @@ public class TvAccessibilityService extends AccessibilityService {
     private void showMouseNow(boolean show) {
         if (show && cursor == null) {
             cursor = new ImageView(this);
-            cursor.setBackgroundColor(Color.parseColor("#FF0000")); // لون المؤشر (أحمر)
-            int size = 30; // حجم المؤشر
+            cursor.setBackgroundResource(R.drawable.cursor); // مؤشر دائري متوهج
+            int size = (int) (26 * getResources().getDisplayMetrics().density);
             lp = new WindowManager.LayoutParams(size, size, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT);
             lp.gravity = Gravity.TOP | Gravity.LEFT;
             lp.x = 500; lp.y = 500;

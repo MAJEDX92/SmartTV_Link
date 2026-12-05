@@ -1,28 +1,88 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="@drawable/bg_gradient" android:padding="24dp">
+    android:orientation="horizontal" android:layoutDirection="rtl"
+    android:paddingStart="48dp" android:paddingEnd="48dp" android:paddingTop="32dp" android:paddingBottom="28dp">
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="16dp">
-        <ImageView android:layout_width="48dp" android:layout_height="48dp" android:src="@drawable/ic_launcher" />
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="TV M92" android:textColor="@color/text_primary" android:textSize="24sp" android:textStyle="bold" android:layout_marginStart="12dp"/>
-        <Button android:id="@+id/btnSettings" android:layout_width="50dp" android:layout_height="50dp" android:text="⚙️" android:textSize="22sp" android:background="@drawable/bg_button_glass"/>
+    <!-- العمود الأول: الهوية وبيانات الاتصال -->
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.85" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+            android:gravity="center_vertical" android:layout_marginBottom="20dp">
+            <ImageView android:layout_width="58dp" android:layout_height="58dp" android:src="@drawable/ic_launcher"/>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginStart="14dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="TV M92"
+                    android:textColor="@color/text_primary" android:textSize="28sp" android:textStyle="bold"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="تحكّم بالتلفاز من جوالك"
+                    android:textColor="@color/text_secondary" android:textSize="14sp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout style="@style/Glass.Card" android:padding="22dp">
+            <TextView style="@style/Glass.Title" android:text="للاتصال من تطبيق Remote M92"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="عنوان التلفاز"
+                android:textColor="@color/text_secondary" android:textSize="13sp"/>
+            <TextView android:id="@+id/ipText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/accent" android:textSize="30sp" android:textStyle="bold" android:textDirection="ltr"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="رمز الاقتران"
+                android:textColor="@color/text_secondary" android:textSize="13sp"/>
+            <TextView android:id="@+id/pinText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/text_primary" android:textSize="40sp" android:textStyle="bold" android:letterSpacing="0.3" android:textDirection="ltr"/>
+        </LinearLayout>
+
+        <LinearLayout style="@style/Glass.Card" android:padding="18dp">
+            <TextView style="@style/Glass.Title" android:text="الحالة"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <TextView android:id="@+id/chipServer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp"
+                    android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:textColor="@color/text_primary" android:textSize="12sp"/>
+                <TextView android:id="@+id/chipAccess" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp"
+                    android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:textColor="@color/text_primary" android:textSize="12sp"/>
+                <TextView android:id="@+id/chipMirror" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="6dp" android:paddingBottom="6dp" android:textColor="@color/text_primary" android:textSize="12sp"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+        <TextView style="@style/Glass.Credit" android:gravity="start" android:text="صمم في KSA\nبواسطة MAJED Al-ZAHRANI"/>
     </LinearLayout>
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_glass" android:padding="16dp" android:layout_marginBottom="12dp" android:gravity="center">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="عنوان IP (أدخله في الريموت)" android:textColor="@color/text_secondary" android:textSize="12sp"/>
-        <TextView android:id="@+id/ipText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="IP: ..." android:textColor="@color/text_primary" android:textSize="28sp" android:textStyle="bold" android:gravity="center" android:layout_marginTop="4dp"/>
+    <!-- العمود الثاني: الإجراءات والملفات -->
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.15" android:orientation="vertical" android:layout_marginStart="32dp">
+        <LinearLayout style="@style/Glass.Card" android:padding="12dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <LinearLayout android:id="@+id/btnStartServer" style="@style/Glass.Tile">
+                    <ImageView style="@style/Glass.TileIcon" android:src="@drawable/ic_power"/>
+                    <TextView android:id="@+id/serverLabel" style="@style/Glass.TileLabel" android:text="تشغيل الخادم"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/btnEnableAccess" style="@style/Glass.Tile">
+                    <ImageView style="@style/Glass.TileIcon" android:src="@drawable/ic_mouse"/>
+                    <TextView style="@style/Glass.TileLabel" android:text="خدمة التحكم"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/btnStartMirror" style="@style/Glass.Tile">
+                    <ImageView style="@style/Glass.TileIcon" android:src="@drawable/ic_screen"/>
+                    <TextView android:id="@+id/mirrorLabel" style="@style/Glass.TileLabel" android:text="بث الشاشة"/>
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <LinearLayout android:id="@+id/btnNewPin" style="@style/Glass.Tile">
+                    <ImageView style="@style/Glass.TileIcon" android:src="@drawable/ic_refresh"/>
+                    <TextView style="@style/Glass.TileLabel" android:text="رمز جديد"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/btnAutoStart" style="@style/Glass.Tile">
+                    <ImageView style="@style/Glass.TileIcon" android:src="@drawable/ic_check"/>
+                    <TextView android:id="@+id/autoLabel" style="@style/Glass.TileLabel" android:text="تشغيل تلقائي"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/btnOverlayPermission" style="@style/Glass.Tile">
+                    <ImageView style="@style/Glass.TileIcon" android:src="@drawable/ic_apps"/>
+                    <TextView style="@style/Glass.TileLabel" android:text="إذن الظهور"/>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout style="@style/Glass.Card" android:layout_height="0dp" android:layout_weight="1" android:layout_marginBottom="0dp" android:padding="18dp">
+            <TextView style="@style/Glass.Title" android:text="آخر الملفات المستلمة"/>
+            <ScrollView android:layout_width="match_parent" android:layout_height="match_parent">
+                <LinearLayout android:id="@+id/recentFilesContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+            </ScrollView>
+        </LinearLayout>
     </LinearLayout>
-
-    <Button android:id="@+id/btnStartServer" android:layout_width="match_parent" android:layout_height="50dp" android:text="▶ تشغيل الخادم" android:textSize="16sp" android:backgroundTint="@color/text_primary" android:textColor="@color/background" android:layout_marginBottom="8dp"/>
-    <Button android:id="@+id/btnEnableAccess" android:layout_width="match_parent" android:layout_height="50dp" android:text="♿ تفعيل خدمة التحكم" android:textSize="14sp" android:background="@drawable/bg_button_glass" android:textColor="@color/text_primary" android:layout_marginBottom="8dp"/>
-    <Button android:id="@+id/btnOverlayPermission" android:layout_width="match_parent" android:layout_height="50dp" android:text="🖱️ السماح بالماوس فوق التطبيقات" android:textSize="14sp" android:background="@drawable/bg_button_glass" android:textColor="@color/text_primary" android:layout_marginBottom="8dp"/>
-    <Button android:id="@+id/btnStartMirror" android:layout_width="match_parent" android:layout_height="50dp" android:text="📺 بدء بث الشاشة للجوال" android:textSize="14sp" android:background="@drawable/bg_button_glass" android:textColor="@color/text_primary" android:layout_marginBottom="12dp"/>
-
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="الملفات المستلمة" android:textColor="@color/text_secondary" android:textSize="14sp" android:textStyle="bold" android:layout_marginBottom="4dp"/>
-    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/bg_glass" android:padding="12dp">
-        <LinearLayout android:id="@+id/recentFilesContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
-    </ScrollView>
-
-    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="صمم في KSA\nبواسطة MAJED Al-ZAHRANI" android:textColor="#94A3B8" android:textSize="11sp" android:gravity="center" android:layout_marginTop="8dp" android:lineSpacingExtra="3dp"/>
 </LinearLayout>

@@ -1,82 +1,134 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:fillViewport="true" android:background="@drawable/bg_gradient">
+    android:fillViewport="true" android:layoutDirection="rtl">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:padding="16dp">
+        android:orientation="vertical" android:padding="18dp">
 
-        <!-- Header -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="16dp">
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Remote M92" android:textColor="@color/text_primary" android:textSize="24sp" android:textStyle="bold"/>
-            <Button android:id="@+id/btnSettings" android:layout_width="50dp" android:layout_height="50dp" android:text="⚙️" android:textSize="20sp" android:background="@drawable/bg_button_glass"/>
-        </LinearLayout>
-
-        <!-- IP Connection -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_glass" android:padding="16dp" android:layout_marginBottom="16dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="IP التلفاز" android:textColor="@color/text_secondary" android:textSize="12sp"/>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="4dp">
-                <EditText android:id="@+id/ipInput" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:hint="192.168.1.100" android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary" android:backgroundTint="@color/text_secondary" android:textSize="14sp"/>
-                <Button android:id="@+id/btnSaveIp" android:layout_width="wrap_content" android:layout_height="40dp" android:text="حفظ" android:background="@drawable/bg_button_glass" android:textColor="@color/text_primary" android:textSize="12sp"/>
+        <!-- الرأس -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="18dp">
+            <ImageView android:layout_width="46dp" android:layout_height="46dp" android:src="@drawable/ic_launcher"/>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:orientation="vertical" android:layout_marginStart="12dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Remote M92" android:textColor="@color/text_primary" android:textSize="22sp" android:textStyle="bold"/>
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="2dp">
+                    <View android:id="@+id/statusDot" android:layout_width="8dp" android:layout_height="8dp" android:background="@drawable/dot_off"/>
+                    <TextView android:id="@+id/statusText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp" android:text="غير متصل" android:textColor="@color/text_secondary" android:textSize="12sp"/>
+                </LinearLayout>
             </LinearLayout>
+            <ImageButton android:id="@+id/btnSettings" style="@style/Glass.Round" android:layout_width="46dp" android:layout_height="46dp"
+                android:padding="12dp" android:src="@drawable/ic_settings" android:contentDescription="الإعدادات"/>
         </LinearLayout>
 
-        <!-- D-Pad -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_glass" android:padding="20dp" android:layout_marginBottom="16dp" android:gravity="center">
-            <Button android:id="@+id/btnUp" android:layout_width="65dp" android:layout_height="65dp" android:text="▲" android:textSize="24sp" android:background="@drawable/bg_button_glass" android:textColor="@color/text_primary"/>
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp" android:layout_marginBottom="8dp">
-                <Button android:id="@+id/btnLeft" android:layout_width="65dp" android:layout_height="65dp" android:text="◄" android:textSize="24sp" android:background="@drawable/bg_button_glass" android:textColor="@color/text_primary"/>
-                <Button android:id="@+id/btnOk" android:layout_width="65dp" android:layout_height="65dp" android:text="OK" android:textSize="18sp" android:backgroundTint="@color/text_primary" android:textColor="@color/background" android:layout_marginStart="12dp" android:layout_marginEnd="12dp"/>
-                <Button android:id="@+id/btnRight" android:layout_width="65dp" android:layout_height="65dp" android:text="►" android:textSize="24sp" android:background="@drawable/bg_button_glass" android:textColor="@color/text_primary"/>
-            </LinearLayout>
-            <Button android:id="@+id/btnDown" android:layout_width="65dp" android:layout_height="65dp" android:text="▼" android:textSize="24sp" android:background="@drawable/bg_button_glass" android:textColor="@color/text_primary"/>
-        </LinearLayout>
-
-        <!-- Navigation & System -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginBottom="16dp">
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_glass" android:padding="8dp" android:gravity="center" android:layout_marginEnd="8dp">
-                <Button android:id="@+id/btnHome" android:layout_width="50dp" android:layout_height="50dp" android:background="@drawable/bg_button_glass" android:drawableTop="@drawable/ic_home" android:drawablePadding="0dp"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="الرئيسية" android:textColor="@color/text_secondary" android:textSize="10sp" android:layout_marginTop="4dp"/>
-            </LinearLayout>
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_glass" android:padding="8dp" android:gravity="center" android:layout_marginEnd="8dp">
-                <Button android:id="@+id/btnBack" android:layout_width="50dp" android:layout_height="50dp" android:background="@drawable/bg_button_glass" android:drawableTop="@drawable/ic_back" android:drawablePadding="0dp"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="رجوع" android:textColor="@color/text_secondary" android:textSize="10sp" android:layout_marginTop="4dp"/>
-            </LinearLayout>
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:background="@drawable/bg_glass" android:padding="8dp" android:gravity="center">
-                <Button android:id="@+id/btnRecent" android:layout_width="50dp" android:layout_height="50dp" android:background="@drawable/bg_button_glass" android:drawableTop="@drawable/ic_apps" android:drawablePadding="0dp"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="التطبيقات" android:textColor="@color/text_secondary" android:textSize="10sp" android:layout_marginTop="4dp"/>
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Volume -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:background="@drawable/bg_glass" android:padding="8dp" android:layout_marginBottom="16dp">
-            <Button android:id="@+id/btnMute" android:layout_width="0dp" android:layout_height="55dp" android:layout_weight="1" android:background="@drawable/bg_button_glass" android:drawableTop="@drawable/ic_mute"/>
-            <Button android:id="@+id/btnVolDown" android:layout_width="0dp" android:layout_height="55dp" android:layout_weight="1" android:background="@drawable/bg_button_glass" android:drawableTop="@drawable/ic_vol_down" android:layout_marginStart="8dp"/>
-            <Button android:id="@+id/btnVolUp" android:layout_width="0dp" android:layout_height="55dp" android:layout_weight="1" android:background="@drawable/bg_button_glass" android:drawableTop="@drawable/ic_vol_up" android:layout_marginStart="8dp"/>
-        </LinearLayout>
-
-        <!-- Media -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:background="@drawable/bg_glass" android:padding="8dp" android:layout_marginBottom="16dp">
-            <Button android:id="@+id/btnPrev" android:layout_width="0dp" android:layout_height="55dp" android:layout_weight="1" android:background="@drawable/bg_button_glass" android:drawableTop="@drawable/ic_prev"/>
-            <Button android:id="@+id/btnPlayPause" android:layout_width="0dp" android:layout_height="55dp" android:layout_weight="1" android:backgroundTint="@color/text_primary" android:drawableTop="@drawable/ic_play" android:layout_marginStart="8dp"/>
-            <Button android:id="@+id/btnNext" android:layout_width="0dp" android:layout_height="55dp" android:layout_weight="1" android:background="@drawable/bg_button_glass" android:drawableTop="@drawable/ic_next" android:layout_marginStart="8dp"/>
-        </LinearLayout>
-
-        <!-- Tools & Send -->
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/bg_glass" android:padding="16dp" android:layout_marginBottom="24dp">
+        <!-- الاتصال -->
+        <LinearLayout style="@style/Glass.Card">
+            <TextView style="@style/Glass.Title" android:text="الاتصال بالتلفاز"/>
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                <Button android:id="@+id/btnMouse" android:layout_width="0dp" android:layout_height="50dp" android:layout_weight="1" android:text="ماوس" android:background="@drawable/bg_button_glass" android:textColor="@color/text_primary" android:drawableStart="@drawable/ic_mouse" android:drawablePadding="8dp"/>
-                <Button android:id="@+id/btnType" android:layout_width="0dp" android:layout_height="50dp" android:layout_weight="1" android:text="كتابة" android:background="@drawable/bg_button_glass" android:textColor="@color/text_primary" android:drawableStart="@drawable/ic_keyboard" android:drawablePadding="8dp" android:layout_marginStart="8dp"/>
+                <EditText android:id="@+id/ipInput" style="@style/Glass.Input" android:layout_width="0dp" android:layout_weight="1"
+                    android:hint="192.168.1.100" android:inputType="text" android:textDirection="ltr"/>
+                <ImageButton android:id="@+id/btnScan" android:layout_width="50dp" android:layout_height="50dp" android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_glass_btn" android:padding="13dp" android:scaleType="fitCenter"
+                    android:src="@drawable/ic_search" android:contentDescription="بحث"/>
+                <ImageButton android:id="@+id/btnSaveIp" android:layout_width="50dp" android:layout_height="50dp" android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_accent" android:padding="13dp" android:scaleType="fitCenter"
+                    android:src="@drawable/ic_check" android:contentDescription="حفظ"/>
             </LinearLayout>
-            <Button android:id="@+id/btnFiles" android:layout_width="match_parent" android:layout_height="50dp" android:text="📁 مدير الملفات" android:background="@drawable/bg_button_glass" android:textColor="@color/text_primary" android:layout_marginTop="8dp"/>
-            <Button android:id="@+id/btnScreen" android:layout_width="match_parent" android:layout_height="50dp" android:text="📺 عرض الشاشة" android:background="@drawable/bg_button_glass" android:textColor="@color/text_primary" android:layout_marginTop="8dp"/>
-            
-            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/border" android:layout_marginTop="16dp" android:layout_marginBottom="16dp"/>
-            
-            <EditText android:id="@+id/urlInput" android:layout_width="match_parent" android:layout_height="45dp" android:hint="إرسال رابط..." android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary" android:backgroundTint="@color/text_secondary"/>
-            <Button android:id="@+id/sendUrlBtn" android:layout_width="match_parent" android:layout_height="45dp" android:text="إرسال الرابط" android:backgroundTint="@color/text_primary" android:textColor="@color/background" android:layout_marginTop="8dp"/>
-            <Button android:id="@+id/sendFileBtn" android:layout_width="match_parent" android:layout_height="45dp" android:text="إرسال ملف" android:background="@drawable/bg_button_glass" android:textColor="@color/text_primary" android:layout_marginTop="8dp"/>
         </LinearLayout>
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="صمم في KSA\nبواسطة MAJED Al-ZAHRANI" android:textColor="#94A3B8" android:textSize="12sp" android:gravity="center" android:lineSpacingExtra="4dp"/>
+        <!-- لوحة الأسهم -->
+        <LinearLayout style="@style/Glass.Card" android:gravity="center_horizontal" android:paddingTop="22dp" android:paddingBottom="18dp">
+            <FrameLayout android:layout_width="236dp" android:layout_height="236dp" android:background="@drawable/bg_dpad">
+                <ImageButton android:id="@+id/btnUp" android:layout_width="74dp" android:layout_height="74dp" android:layout_gravity="top|center_horizontal"
+                    android:background="@drawable/bg_press_circle" android:padding="22dp" android:scaleType="fitCenter" android:src="@drawable/ic_up"/>
+                <ImageButton android:id="@+id/btnDown" android:layout_width="74dp" android:layout_height="74dp" android:layout_gravity="bottom|center_horizontal"
+                    android:background="@drawable/bg_press_circle" android:padding="22dp" android:scaleType="fitCenter" android:src="@drawable/ic_down"/>
+                <ImageButton android:id="@+id/btnLeft" android:layout_width="74dp" android:layout_height="74dp" android:layout_gravity="center_vertical|left"
+                    android:background="@drawable/bg_press_circle" android:padding="22dp" android:scaleType="fitCenter" android:src="@drawable/ic_left"/>
+                <ImageButton android:id="@+id/btnRight" android:layout_width="74dp" android:layout_height="74dp" android:layout_gravity="center_vertical|right"
+                    android:background="@drawable/bg_press_circle" android:padding="22dp" android:scaleType="fitCenter" android:src="@drawable/ic_right"/>
+                <Button android:id="@+id/btnOk" android:layout_width="90dp" android:layout_height="90dp" android:layout_gravity="center"
+                    android:background="@drawable/bg_accent_circle" android:stateListAnimator="@null"
+                    android:text="OK" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold"/>
+            </FrameLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="18dp">
+                <ImageButton android:id="@+id/btnBack" style="@style/Glass.Round" android:layout_marginEnd="18dp" android:src="@drawable/ic_back" android:contentDescription="رجوع"/>
+                <ImageButton android:id="@+id/btnHome" style="@style/Glass.Round" android:src="@drawable/ic_home" android:contentDescription="الرئيسية"/>
+                <ImageButton android:id="@+id/btnRecent" style="@style/Glass.Round" android:layout_marginStart="18dp" android:src="@drawable/ic_recent" android:contentDescription="الأخيرة"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- الصوت والوسائط -->
+        <LinearLayout style="@style/Glass.Card" android:paddingStart="12dp" android:paddingEnd="12dp">
+            <TextView style="@style/Glass.Title" android:layout_marginStart="4dp" android:text="الصوت والوسائط"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <ImageButton android:id="@+id/btnVolUp" style="@style/Glass.Key" android:src="@drawable/ic_vol_up"/>
+                <ImageButton android:id="@+id/btnMute" style="@style/Glass.Key" android:src="@drawable/ic_mute"/>
+                <ImageButton android:id="@+id/btnVolDown" style="@style/Glass.Key" android:src="@drawable/ic_vol_down"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <ImageButton android:id="@+id/btnNext" style="@style/Glass.Key" android:src="@drawable/ic_next"/>
+                <ImageButton android:id="@+id/btnPlayPause" style="@style/Glass.Key.Accent" android:src="@drawable/ic_play"/>
+                <ImageButton android:id="@+id/btnPrev" style="@style/Glass.Key" android:src="@drawable/ic_prev"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- الأدوات -->
+        <LinearLayout style="@style/Glass.Card" android:paddingStart="12dp" android:paddingEnd="12dp">
+            <TextView style="@style/Glass.Title" android:layout_marginStart="4dp" android:text="الأدوات"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <LinearLayout android:id="@+id/btnMouse" style="@style/Glass.Tile">
+                    <ImageView style="@style/Glass.TileIcon" android:src="@drawable/ic_mouse"/>
+                    <TextView style="@style/Glass.TileLabel" android:text="لوحة اللمس"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/btnType" style="@style/Glass.Tile">
+                    <ImageView style="@style/Glass.TileIcon" android:src="@drawable/ic_keyboard"/>
+                    <TextView style="@style/Glass.TileLabel" android:text="الكتابة"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/btnApps" style="@style/Glass.Tile">
+                    <ImageView style="@style/Glass.TileIcon" android:src="@drawable/ic_apps"/>
+                    <TextView style="@style/Glass.TileLabel" android:text="التطبيقات"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/btnScreen" style="@style/Glass.Tile">
+                    <ImageView style="@style/Glass.TileIcon" android:src="@drawable/ic_screen"/>
+                    <TextView style="@style/Glass.TileLabel" android:text="الشاشة"/>
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <LinearLayout android:id="@+id/btnFiles" style="@style/Glass.Tile">
+                    <ImageView style="@style/Glass.TileIcon" android:src="@drawable/ic_folder"/>
+                    <TextView style="@style/Glass.TileLabel" android:text="الملفات"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/sendFileBtn" style="@style/Glass.Tile">
+                    <ImageView style="@style/Glass.TileIcon" android:src="@drawable/ic_upload"/>
+                    <TextView style="@style/Glass.TileLabel" android:text="إرسال ملف"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/btnClipboard" style="@style/Glass.Tile">
+                    <ImageView style="@style/Glass.TileIcon" android:src="@drawable/ic_clipboard"/>
+                    <TextView style="@style/Glass.TileLabel" android:text="الحافظة"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/btnSleep" style="@style/Glass.Tile">
+                    <ImageView style="@style/Glass.TileIcon" android:src="@drawable/ic_power"/>
+                    <TextView style="@style/Glass.TileLabel" android:text="إطفاء الشاشة"/>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- فتح رابط -->
+        <LinearLayout style="@style/Glass.Card">
+            <TextView style="@style/Glass.Title" android:text="فتح رابط على التلفاز"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <EditText android:id="@+id/urlInput" style="@style/Glass.Input" android:layout_width="0dp" android:layout_weight="1"
+                    android:hint="youtube.com/..." android:inputType="textUri" android:textDirection="ltr"/>
+                <ImageButton android:id="@+id/sendUrlBtn" android:layout_width="50dp" android:layout_height="50dp" android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_accent" android:padding="13dp" android:scaleType="fitCenter"
+                    android:src="@drawable/ic_send" android:rotationY="180" android:contentDescription="إرسال"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView style="@style/Glass.Credit" android:layout_marginTop="6dp" android:text="صمم في KSA\nبواسطة MAJED Al-ZAHRANI"/>
     </LinearLayout>
 </ScrollView>

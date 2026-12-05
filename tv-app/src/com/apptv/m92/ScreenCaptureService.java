@@ -22,7 +22,8 @@ import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
 
 public class ScreenCaptureService extends Service {
-    public static byte[] latestFrame = null;
+    public static volatile byte[] latestFrame = null;
+    public static volatile boolean active = false;
     private MediaProjection projection;
     private VirtualDisplay display;
     private ImageReader imageReader;
@@ -40,7 +41,7 @@ public class ScreenCaptureService extends Service {
                 if (data != null) {
                     MediaProjectionManager mgr = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
                     projection = mgr.getMediaProjection(android.app.Activity.RESULT_OK, (Intent) data);
-                    if (projection != null) startCapture();
+                    if (projection != null) { startCapture(); active = true; }
                 }
             }
         } catch (Exception e) { android.util.Log.e("TV_M92", "capture start failed", e); }
@@ -60,6 +61,8 @@ public class ScreenCaptureService extends Service {
                 if (display != null) display.release();
                 if (imageReader != null) imageReader.close();
                 latestFrame = null;
+                active = false;
+                stopSelf();
             }
         }, null);
         imageReader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2);
@@ -103,7 +106,9 @@ public class ScreenCaptureService extends Service {
 
     @Override
     public void onDestroy() {
-        if (projection != null) projection.stop();
+        active = false;
+        latestFrame = null;
+        if (projection != null) { try { projection.stop(); } catch (Exception ignored) {} projection = null; }
         super.onDestroy();
     }
 
@@ -115,7 +120,7 @@ public class ScreenCaptureService extends Service {
         Notification.Builder nb;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) nb = new Notification.Builder(this, "screen");
         else nb = new Notification.Builder(this);
-        return nb.setContentTitle("بث الشاشة يعمل").setSmallIcon(android.R.drawable.ic_menu_camera).build();
+        return nb.setContentTitle("بث الشاشة يعمل").setSmallIcon(R.drawable.ic_screen).build();
     }
 
     @Override

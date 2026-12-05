@@ -1,15 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="@drawable/bg_gradient" android:padding="24dp">
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="الإعدادات" android:textColor="@color/text_primary" android:textSize="24sp" android:textStyle="bold" android:layout_marginBottom="24dp"/>
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="الثيمات" android:textColor="@color/secondary" android:textStyle="bold"/>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
-        <Button android:id="@+id/themeBlue" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="أزرق" android:backgroundTint="#1E40AF"/>
-        <Button android:id="@+id/themeDark" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="داكن" android:backgroundTint="#0F172A" android:layout_marginStart="8dp"/>
-        <Button android:id="@+id/themeLight" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="فاتح" android:backgroundTint="#F8FAFC" android:textColor="#000000" android:layout_marginStart="8dp"/>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="rtl">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="16dp">
+            <ImageButton android:id="@+id/btnBack" style="@style/Glass.Round" android:layout_width="46dp" android:layout_height="46dp" android:padding="12dp" android:rotationY="180" android:src="@drawable/ic_left" android:contentDescription="رجوع"/>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="12dp">
+                <TextView android:id="@+id/titleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="20sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/subtitleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_secondary" android:textSize="12sp" android:textDirection="locale"/>
+            </LinearLayout>
+            
+        </LinearLayout>
+        <LinearLayout style="@style/Glass.Card">
+            <TextView style="@style/Glass.Title" android:text="التحكم"/>
+            <Switch android:id="@+id/swVolKeys" android:layout_width="match_parent" android:layout_height="48dp" android:text="أزرار الصوت في الجوال تتحكم بصوت التلفاز" android:textColor="@color/text_primary" android:textSize="14sp"/>
+            <Switch android:id="@+id/swVibrate" android:layout_width="match_parent" android:layout_height="48dp" android:text="اهتزاز خفيف عند الضغط" android:textColor="@color/text_primary" android:textSize="14sp"/>
+        </LinearLayout>
+        <LinearLayout style="@style/Glass.Card">
+            <TextView style="@style/Glass.Title" android:text="رمز الاقتران"/>
+            <TextView android:id="@+id/pinText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="15sp" android:layout_marginBottom="12dp"/>
+            <Button android:id="@+id/btnPin" style="@style/Glass.Button" android:text="تغيير الرمز"/>
+        </LinearLayout>
+        <LinearLayout style="@style/Glass.Card">
+            <TextView style="@style/Glass.Title" android:text="نصائح"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="13sp" android:lineSpacingExtra="5dp"
+                android:text="• شارك أي رابط أو صورة أو ملف من أي تطبيق واختر «إرسال للتلفاز».\n• زر البحث 🔍 يجد التلفاز تلقائياً في شبكتك.\n• رمز الاقتران يظهر على شاشة تطبيق التلفاز.\n• في لوحة اللمس: إصبعان للتمرير."/>
+        </LinearLayout>
+        <TextView style="@style/Glass.Credit" android:text="Remote M92 • 2.0\nصمم في KSA\nبواسطة MAJED Al-ZAHRANI"/>
     </LinearLayout>
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="الحافظة (Clipboard)" android:textColor="@color/secondary" android:textStyle="bold" android:layout_marginTop="24dp"/>
-    <ListView android:id="@+id/clipboardList" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="8dp" android:background="@drawable/bg_glass"/>
-    <Button android:id="@+id/btnBack" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="رجوع" android:backgroundTint="@color/primary" android:textColor="@color/text_primary" android:layout_marginTop="16dp"/>
-</LinearLayout>
+</ScrollView>

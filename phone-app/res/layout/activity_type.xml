@@ -1,5 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/bg_gradient" android:padding="24dp" android:gravity="center">
-    <EditText android:id="@+id/typeInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="اكتب هنا..." android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary" android:background="@drawable/bg_glass" android:padding="16dp"/>
-    <Button android:id="@+id/btnSendText" android:layout_width="match_parent" android:layout_height="60dp" android:text="إرسال النص للتلفاز" android:backgroundTint="@color/primary" android:textColor="@color/text_primary" android:layout_marginTop="16dp"/>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="18dp" android:layoutDirection="rtl">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="16dp">
+            <ImageButton android:id="@+id/btnBack" style="@style/Glass.Round" android:layout_width="46dp" android:layout_height="46dp" android:padding="12dp" android:rotationY="180" android:src="@drawable/ic_left" android:contentDescription="رجوع"/>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="12dp">
+                <TextView android:id="@+id/titleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="20sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/subtitleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_secondary" android:textSize="12sp" android:textDirection="locale"/>
+            </LinearLayout>
+            
+        </LinearLayout>
+    <LinearLayout style="@style/Glass.Card">
+        <TextView style="@style/Glass.Title" android:text="حدد حقل البحث أو الكتابة على التلفاز ثم اكتب هنا"/>
+        <EditText android:id="@+id/typeInput" style="@style/Glass.Input" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="110dp"
+            android:singleLine="false" android:gravity="top|start" android:paddingTop="12dp" android:paddingBottom="12dp" android:hint="اكتب النص..." android:inputType="textMultiLine"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="12dp">
+            <Button android:id="@+id/btnPaste" style="@style/Glass.Button" android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="8dp" android:text="لصق"/>
+            <Button android:id="@+id/btnSendText" style="@style/Glass.Button.Accent" android:layout_width="0dp" android:layout_weight="2" android:text="إرسال للتلفاز"/>
+        </LinearLayout>
+        <Switch android:id="@+id/swLive" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="8dp" android:text="كتابة مباشرة أثناء الكتابة" android:textColor="@color/text_primary" android:textSize="14sp"/>
+    </LinearLayout>
 </LinearLayout>

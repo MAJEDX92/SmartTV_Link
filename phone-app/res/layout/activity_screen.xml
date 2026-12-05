@@ -1,5 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/background">
-    <ImageView android:id="@+id/screenImg" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter"/>
-    <Button android:id="@+id/btnBack" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="رجوع" android:backgroundTint="@color/surface" android:textColor="@color/text_primary"/>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp" android:layoutDirection="rtl">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="16dp">
+            <ImageButton android:id="@+id/btnBack" style="@style/Glass.Round" android:layout_width="46dp" android:layout_height="46dp" android:padding="12dp" android:rotationY="180" android:src="@drawable/ic_left" android:contentDescription="رجوع"/>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="12dp">
+                <TextView android:id="@+id/titleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="20sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/subtitleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_secondary" android:textSize="12sp" android:textDirection="locale"/>
+            </LinearLayout>
+            
+        </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/bg_glass" android:padding="6dp">
+        <ImageView android:id="@+id/screenImg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter"/>
+    </FrameLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layoutDirection="ltr" android:layout_marginTop="12dp">
+        <ImageButton android:id="@+id/sBack" style="@style/Glass.Key" android:src="@drawable/ic_back"/>
+        <ImageButton android:id="@+id/sLeft" style="@style/Glass.Key" android:src="@drawable/ic_left"/>
+        <ImageButton android:id="@+id/sUp" style="@style/Glass.Key" android:src="@drawable/ic_up"/>
+        <ImageButton android:id="@+id/sOk" style="@style/Glass.Key.Accent" android:src="@drawable/ic_check"/>
+        <ImageButton android:id="@+id/sDown" style="@style/Glass.Key" android:src="@drawable/ic_down"/>
+        <ImageButton android:id="@+id/sRight" style="@style/Glass.Key" android:src="@drawable/ic_right"/>
+    </LinearLayout>
 </LinearLayout>
