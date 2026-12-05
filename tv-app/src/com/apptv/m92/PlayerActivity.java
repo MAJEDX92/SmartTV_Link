@@ -24,7 +24,7 @@ import java.util.Locale;
  * عارض داخلي: فيديو، موسيقى، صور، PDF ونصوص — بدون مشغل خارجي.
  * أزرار الريموت: OK تشغيل/إيقاف، يمين/يسار تقديم وترجيع أو الملف/الصفحة التالية.
  */
-public class PlayerActivity extends Activity {
+public class PlayerActivity extends BaseActivity {
     private File file;
     private String cat;
     private List<File> siblings;
@@ -42,7 +42,7 @@ public class PlayerActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_FULLSCREEN);
         setContentView(R.layout.activity_player);
         video = findViewById(R.id.videoView);
         image = findViewById(R.id.imageView);

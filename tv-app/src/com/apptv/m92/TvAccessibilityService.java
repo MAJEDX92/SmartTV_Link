@@ -66,11 +66,41 @@ public class TvAccessibilityService extends AccessibilityService {
         } catch (Throwable t) { shooting = false; }
     }
 
+    // ================= العرض فوق الشاشة (نص ورسم) =================
+    private CastView castView;
+
+    /** يضيف لوحة شفافة فوق كل شيء يعرض الرسم والنص القادمين من الجوال */
+    public void showCast() {
+        main.post(() -> {
+            if (castView != null) return;
+            try {
+                castView = new CastView(this);
+                WindowManager.LayoutParams p = new WindowManager.LayoutParams(
+                    WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                    PixelFormat.TRANSLUCENT);
+                wm.addView(castView, p);
+                CastView.current = castView;
+            } catch (Exception e) { castView = null; }
+        });
+    }
+
+    public void hideCast() {
+        main.post(() -> {
+            if (castView == null) return;
+            if (CastView.current == castView) CastView.current = null;
+            try { wm.removeView(castView); } catch (Exception ignored) {}
+            castView = null;
+        });
+    }
+
     // ================= إشعار عائم فوق أي تطبيق =================
     public void showToast(final String title, final String sub, final int icon) {
         main.post(() -> {
             try {
-                final View v = android.view.LayoutInflater.from(this).inflate(R.layout.toast_overlay, null);
+                final View v = android.view.LayoutInflater.from(new android.view.ContextThemeWrapper(this, Themes.res(this))).inflate(R.layout.toast_overlay, null);
                 ((ImageView) v.findViewById(R.id.toastIcon)).setImageResource(icon);
                 ((android.widget.TextView) v.findViewById(R.id.toastTitle)).setText(title);
                 ((android.widget.TextView) v.findViewById(R.id.toastSub)).setText(sub);
@@ -160,8 +190,8 @@ public class TvAccessibilityService extends AccessibilityService {
     private void showMouseNow(boolean show) {
         if (show && cursor == null) {
             cursor = new ImageView(this);
-            cursor.setBackgroundResource(R.drawable.cursor); // مؤشر دائري متوهج
-            int size = (int) (26 * getResources().getDisplayMetrics().density);
+            cursor.setImageResource(R.drawable.cursor); // مؤشر سهم
+            int size = (int) (28 * getResources().getDisplayMetrics().density);
             lp = new WindowManager.LayoutParams(size, size, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT);
             lp.gravity = Gravity.TOP | Gravity.LEFT;
             lp.x = 500; lp.y = 500;
@@ -185,7 +215,8 @@ public class TvAccessibilityService extends AccessibilityService {
     public void clickMouse() {
         if (lp == null) return;
         android.graphics.Path p = new android.graphics.Path();
-        p.moveTo(lp.x + 2, lp.y + 2);
+        float tip = 28 * getResources().getDisplayMetrics().density / 24f; // رأس السهم عند (5,2)
+        p.moveTo(lp.x + 5 * tip, lp.y + 2 * tip);
         gesture(p, 50);
     }
 

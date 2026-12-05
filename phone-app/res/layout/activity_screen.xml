@@ -6,9 +6,9 @@
                 <TextView android:id="@+id/titleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="20sp" android:textStyle="bold"/>
                 <TextView android:id="@+id/subtitleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_secondary" android:textSize="12sp" android:textDirection="locale"/>
             </LinearLayout>
-            
+            <ImageButton android:id="@+id/btnAction" style="@style/Glass.Round" android:layout_width="46dp" android:layout_height="46dp" android:padding="12dp" android:src="@drawable/ic_inbox" android:contentDescription="حفظ اللقطة"/>
         </LinearLayout>
-    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/bg_glass" android:padding="6dp">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:id="@+id/screenFrame" android:layout_weight="1" android:background="@drawable/bg_glass" android:padding="6dp">
         <ImageView android:id="@+id/screenImg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter"/>
     </FrameLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layoutDirection="ltr" android:layout_marginTop="12dp">

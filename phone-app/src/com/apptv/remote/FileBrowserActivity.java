@@ -10,7 +10,7 @@ import android.widget.LinearLayout;
 import java.util.ArrayList;
 import java.util.Collections;
 
-public class FileBrowserActivity extends Activity {
+public class FileBrowserActivity extends BaseActivity {
     private static final String ROOT = "Download/TV_Inbox";
     private String currentPath = ROOT;
     private LinearLayout list;

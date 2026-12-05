@@ -19,7 +19,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /** يعرض ملفات تصنيف (فيديو/صور/موسيقى/مستندات) أو الملفات المستلمة، ويفتحها داخل التطبيق. */
-public class LibraryActivity extends Activity {
+public class LibraryActivity extends BaseActivity {
     public static final String RECEIVED = "received";
     private String mode;
     private LinearLayout list;

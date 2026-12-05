@@ -9,8 +9,9 @@ import android.widget.ImageView;
 import java.net.HttpURLConnection;
 
 /** يعرض شاشة التلفاز مع أزرار تنقل سريعة أسفلها. */
-public class ScreenViewActivity extends Activity {
+public class ScreenViewActivity extends BaseActivity {
     private ImageView img;
+    private volatile Bitmap last;
     private volatile boolean running;
 
     @Override protected void onCreate(Bundle b) {
@@ -19,8 +20,27 @@ public class ScreenViewActivity extends Activity {
         Ui.header(this, "شاشة التلفاز", Net.ip(this));
         img = findViewById(R.id.screenImg);
         if (Net.prefs(this).getBoolean("screen_on", true)) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        findViewById(R.id.btnAction).setOnClickListener(v -> saveFrame());
         key(R.id.sBack, "BACK"); key(R.id.sLeft, "LEFT"); key(R.id.sUp, "UP");
         key(R.id.sOk, "OK"); key(R.id.sDown, "DOWN"); key(R.id.sRight, "RIGHT");
+    }
+
+    /** حفظ اللقطة الحالية في معرض الجوال */
+    private void saveFrame() {
+        final Bitmap b = last;
+        if (b == null) { Net.toast(this, "لا توجد صورة بعد"); return; }
+        if (android.os.Build.VERSION.SDK_INT < 29) { Net.toast(this, "الحفظ يحتاج أندرويد 10 أو أحدث"); return; }
+        try {
+            android.content.ContentValues cv = new android.content.ContentValues();
+            cv.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "TV_" + System.currentTimeMillis() + ".jpg");
+            cv.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+            cv.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Remote M92");
+            android.net.Uri uri = getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+            java.io.OutputStream os = getContentResolver().openOutputStream(uri);
+            b.compress(Bitmap.CompressFormat.JPEG, 92, os);
+            os.close();
+            Net.toast(this, "تم الحفظ في الصور › Remote M92");
+        } catch (Exception e) { Net.toast(this, "تعذر الحفظ"); }
     }
 
     private void key(int id, final String k) {
@@ -47,7 +67,7 @@ public class ScreenViewActivity extends Activity {
                 String type = c.getContentType();
                 if (type != null && type.startsWith("image/")) {
                     final Bitmap bmp = BitmapFactory.decodeStream(c.getInputStream());
-                    if (bmp != null) runOnUiThread(() -> img.setImageBitmap(bmp));
+                    if (bmp != null) { last = bmp; runOnUiThread(() -> img.setImageBitmap(bmp)); }
                     failures = 0;
                     if (warned) { warned = false; runOnUiThread(() -> Ui.subtitle(this, "مباشر · " + Net.ip(this))); }
                 } else {

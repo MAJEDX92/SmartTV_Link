@@ -15,7 +15,7 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
 
-public class MainActivity extends Activity {
+public class MainActivity extends BaseActivity {
     private static final int PICK_FILE = 1;
     private SharedPreferences prefs;
     private View statusDot;
@@ -68,8 +68,72 @@ public class MainActivity extends Activity {
             startActivityForResult(Intent.createChooser(i, "اختر ملفاً"), PICK_FILE);
         });
 
+        findViewById(R.id.btnCast).setOnClickListener(v -> { if (connected()) startActivity(new Intent(this, ProjectActivity.class)); });
+        findViewById(R.id.btnYoutube).setOnClickListener(v -> { if (connected()) askYoutube(); });
+        findViewById(R.id.btnTimer).setOnClickListener(v -> { if (connected()) askTimer(); });
+        findViewById(R.id.updateBar).setOnClickListener(v -> {
+            Updater.Info i = Updater.cached(this);
+            if (i != null) Updater.prompt(this, i);
+        });
+
+        // إشعارات التحديث تحتاج إذناً في أندرويد 13+
+        if (android.os.Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 5);
+        Updater.check(this, (newer, err) -> {
+            showUpdate();
+            if (newer != null) {
+                if (getIntent().getBooleanExtra("update", false)) Updater.prompt(this, newer);
+                else Updater.notifyAvailable(this, newer);
+            }
+        });
+
         // أول تشغيل: ابحث عن التلفاز تلقائياً
         if (Net.ip(this).isEmpty()) handler.postDelayed(() -> Discovery.scan(this, (ip, name) -> setStatus(name)), 600);
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent.getBooleanExtra("update", false)) {
+            Updater.Info i = Updater.cached(this);
+            if (i != null) Updater.prompt(this, i);
+        }
+    }
+
+    private void showUpdate() {
+        Updater.Info i = Updater.cached(this);
+        findViewById(R.id.updateBar).setVisibility(i != null ? View.VISIBLE : View.GONE);
+        if (i != null) ((TextView) findViewById(R.id.updateText)).setText("تحديث جديد متوفر · " + i.name);
+    }
+
+    private void askYoutube() {
+        final EditText in = new EditText(this);
+        in.setHint("ماذا تريد أن تشاهد؟");
+        in.setSingleLine(true);
+        new AlertDialog.Builder(this).setTitle("بحث يوتيوب على التلفاز").setView(in)
+            .setPositiveButton("بحث", (d, w) -> Net.youtube(this, in.getText().toString()))
+            .setNeutralButton("بالصوت", (d, w) -> startVoice())
+            .setNegativeButton("إلغاء", null).show();
+    }
+
+    private static final int VOICE = 9;
+    private void startVoice() {
+        try {
+            Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "ar-SA");
+            i.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "قل ما تريد البحث عنه");
+            startActivityForResult(i, VOICE);
+        } catch (Exception e) { Net.toast(this, "البحث الصوتي غير متاح في جوالك"); }
+    }
+
+    private void askTimer() {
+        final int[] mins = {15, 30, 45, 60, 90, 120, 0};
+        String[] names = {"15 دقيقة", "30 دقيقة", "45 دقيقة", "ساعة", "ساعة ونصف", "ساعتان", "إلغاء المؤقت"};
+        new AlertDialog.Builder(this).setTitle("إطفاء شاشة التلفاز بعد")
+            .setItems(names, (d, w) -> Net.get(this, Net.base(this) + "timer?min=" + mins[w], body ->
+                Net.toast(this, mins[w] == 0 ? "تم إلغاء المؤقت" : "ستنطفئ الشاشة بعد " + names[w])))
+            .show();
     }
 
     private void askLink() {
@@ -93,7 +157,7 @@ public class MainActivity extends Activity {
     }
 
     // ---------- حالة الاتصال ----------
-    @Override protected void onResume() { super.onResume(); visible = true; statusLoop.run(); }
+    @Override protected void onResume() { super.onResume(); visible = true; statusLoop.run(); showUpdate(); }
     @Override protected void onPause() { super.onPause(); visible = false; handler.removeCallbacks(statusLoop); }
 
     private final Runnable statusLoop = new Runnable() { public void run() {
@@ -161,6 +225,11 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == VOICE && res == RESULT_OK && data != null) {
+            java.util.ArrayList<String> r = data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+            if (r != null && !r.isEmpty()) Net.youtube(this, r.get(0));
+            return;
+        }
         if (req != PICK_FILE || res != RESULT_OK || data == null) return;
         if (data.getClipData() != null) {
             for (int i = 0; i < data.getClipData().getItemCount(); i++) Uploader.upload(this, data.getClipData().getItemAt(i).getUri());

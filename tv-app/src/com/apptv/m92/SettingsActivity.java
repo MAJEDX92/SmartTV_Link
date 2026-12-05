@@ -19,7 +19,7 @@ import android.widget.Toast;
 import java.io.File;
 
 /** كل ما يخص التلفاز: الاتصال، الصلاحيات، الإشعارات والبث، الملفات، وعام. */
-public class SettingsActivity extends Activity {
+public class SettingsActivity extends BaseActivity {
     private static final int REQ_MIRROR = 7;
     private LinearLayout list;
     private SharedPreferences prefs;
@@ -28,7 +28,7 @@ public class SettingsActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_list);
-        Ui.header(this, R.drawable.ic_settings, "الإعدادات", "TV M92 · الإصدار 2.1");
+        Ui.header(this, R.drawable.ic_settings, "الإعدادات", "TV M92 · الإصدار " + Updater.currentName(this));
         list = findViewById(R.id.listContainer);
         prefs = Pin.prefs(this);
     }
@@ -81,9 +81,27 @@ public class SettingsActivity extends Activity {
         row(R.drawable.ic_close, "حذف كل الملفات المستلمة", "يحذف الفيديو والصور والموسيقى والمستندات المستلمة", null, v ->
             confirm("حذف كل الملفات من التلفاز نهائياً؟", () -> { deleteRec(Media.root()); Media.clearLog(this); toast("تم الحذف"); build(); }));
 
+        Ui.section(this, list, "المظهر");
+        row(R.drawable.ic_palette, "الثيم", "يتغير فوراً · يمكن تغييره من الجوال أيضاً", Themes.NAMES[Themes.index(this)], v ->
+            new AlertDialog.Builder(this).setTitle("اختر الثيم").setSingleChoiceItems(Themes.NAMES, Themes.index(this), (d, w) -> {
+                d.dismiss(); Themes.set(this, w); recreate();
+            }).show());
+
+        Ui.section(this, list, "التحديثات");
+        Updater.Info upd = Updater.cached(this);
+        row(R.drawable.ic_update, upd != null ? "تحديث متوفر · " + upd.name : "البحث عن تحديث",
+            "الإصدار الحالي " + Updater.currentName(this), upd != null ? "تحديث" : null, v -> {
+            toast("جاري البحث...");
+            Updater.check(this, (newer, err) -> {
+                if (newer != null) Updater.prompt(this, newer);
+                else toast(err != null ? err : "لديك أحدث إصدار ✓");
+                build();
+            });
+        });
+
         Ui.section(this, list, "عام");
         toggle(R.drawable.ic_check, "التشغيل التلقائي", "تشغيل الخادم عند تشغيل التلفاز", "autostart");
-        Ui.row(this, list, R.drawable.ic_tv, "حول التطبيق", "صمم في KSA بواسطة MAJED Al-ZAHRANI", "2.1");
+        Ui.row(this, list, R.drawable.ic_tv, "حول التطبيق", "صمم في KSA بواسطة MAJED Al-ZAHRANI", Updater.currentName(this));
 
         View target = focusIndex >= 0 && focusIndex < list.getChildCount() ? list.getChildAt(focusIndex) : null;
         if (target == null || !target.isFocusable()) {

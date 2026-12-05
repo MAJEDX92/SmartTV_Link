@@ -3,11 +3,20 @@ on:
   push:
     branches: [ "main" ]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "نشر التحديث للتطبيقات"
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # توكن بصلاحية Contents على مستودع SmartTV_Link-Updates (يُضاف في Secrets باسم UPDATES_TOKEN)
+      UPDATES_TOKEN: ${{ secrets.UPDATES_TOKEN }}
+      UPDATES_REPO: MAJEDX92/SmartTV_Link-Updates
     steps:
       - uses: actions/checkout@v5
       - name: Set up JDK 17
@@ -38,6 +47,8 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           echo "ANDROID_JAR=$PLATFORM_JAR" >> "$GITHUB_ENV"
       - name: Run build.sh
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
         run: |
           chmod +x build.sh
           bash build.sh
@@ -46,3 +57,25 @@ jobs:
         with:
           name: SmartTV-Link-APK
           path: apk/*.apk
+
+      - name: Publish update (in-app updates)
+        if: ${{ env.UPDATES_TOKEN != '' && (github.ref == 'refs/heads/main' || github.event.inputs.publish == 'true') }}
+        env:
+          GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
+        run: |
+          set -euo pipefail
+          source apk/version.env
+          TAG="v${VERSION_CODE}"
+          BASE="https://github.com/${UPDATES_REPO}/releases/download/${TAG}"
+          mkdir -p release
+          cp apk/TV_M92_Signed.apk release/TV_M92.apk
+          cp apk/Remote_M92_Signed.apk release/Remote_M92.apk
+          NOTES="$(git log -1 --pretty=%s)"
+          python3 - "$VERSION_CODE" "$VERSION_NAME" "$NOTES" "$BASE" > release/version.json <<'PY'
+          import json, sys
+          code, name, notes, base = sys.argv[1:]
+          print(json.dumps({"versionCode": int(code), "versionName": name, "notes": notes,
+                            "tv": base + "/TV_M92.apk", "phone": base + "/Remote_M92.apk"}, ensure_ascii=False))
+          PY
+          gh release create "$TAG" release/TV_M92.apk release/Remote_M92.apk release/version.json \
+            -R "$UPDATES_REPO" --title "$VERSION_NAME" --notes "$NOTES"

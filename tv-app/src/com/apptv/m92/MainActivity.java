@@ -17,7 +17,7 @@ import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.util.Collections;
 
-public class MainActivity extends Activity {
+public class MainActivity extends BaseActivity {
     private final Handler handler = new Handler();
     private boolean visible;
 
@@ -41,7 +41,24 @@ public class MainActivity extends Activity {
         lib(R.id.libPictures, Media.PICTURES);
         lib(R.id.libMusic, Media.MUSIC);
         lib(R.id.libDocuments, Media.DOCUMENTS);
+        findViewById(R.id.btnUpdate).setOnClickListener(v -> {
+            Updater.Info i = Updater.cached(this);
+            if (i != null) Updater.prompt(this, i);
+        });
         findViewById(R.id.libVideos).requestFocus();
+
+        Updater.check(this, (newer, err) -> {
+            refresh();
+            if (newer != null && getIntent().getBooleanExtra("update", false)) Updater.prompt(this, newer);
+        });
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent.getBooleanExtra("update", false)) {
+            Updater.Info i = Updater.cached(this);
+            if (i != null) Updater.prompt(this, i);
+        }
     }
 
     private void lib(int id, final String cat) {
@@ -68,6 +85,10 @@ public class MainActivity extends Activity {
         chip(R.id.chipServer, ServerService.running, "الخادم يعمل", "الخادم متوقف");
         chip(R.id.chipAccess, TvAccessibilityService.instance != null, "التحكم مفعّل", "التحكم غير مفعّل");
         chip(R.id.chipMirror, ScreenCaptureService.active || TvAccessibilityService.canCapture(), "البث جاهز", "البث غير جاهز");
+
+        Updater.Info upd = Updater.cached(this);
+        findViewById(R.id.btnUpdate).setVisibility(upd != null ? View.VISIBLE : View.GONE);
+        if (upd != null) ((TextView) findViewById(R.id.updateText)).setText("تحديث " + upd.name);
 
         int unseen = Media.unseen(this);
         TextView badge = findViewById(R.id.receivedBadge);

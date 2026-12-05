@@ -17,7 +17,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** سجل الحافظة: النصوص تُحذف بعد يومين إلا المثبّتة. اضغط على نص لإرساله للتلفاز. */
-public class ClipboardActivity extends Activity {
+public class ClipboardActivity extends BaseActivity {
     private static final Pattern URL = Pattern.compile("https?://\\S+|www\\.\\S+");
     private SharedPreferences prefs;
     private LinearLayout list;

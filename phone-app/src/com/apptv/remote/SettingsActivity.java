@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.Map;
 
 /** كل ما يخص الريموت: الاتصال، التحكم، الحافظة. */
-public class SettingsActivity extends Activity {
+public class SettingsActivity extends BaseActivity {
     private static final int[] DAYS = {1, 2, 7, 30};
     private SharedPreferences prefs;
     private EditText ipInput;
@@ -21,7 +21,7 @@ public class SettingsActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_settings);
-        Ui.header(this, "الإعدادات", "Remote M92 · الإصدار 2.1");
+        Ui.header(this, "الإعدادات", "Remote M92 · الإصدار " + Updater.currentName(this));
         prefs = Net.prefs(this);
 
         ipInput = findViewById(R.id.ipInput);
@@ -51,6 +51,33 @@ public class SettingsActivity extends Activity {
             new AlertDialog.Builder(this).setMessage("مسح كل النصوص غير المثبّتة؟")
                 .setPositiveButton("مسح", (d, w) -> clearClips()).setNegativeButton("إلغاء", null).show());
         showDays();
+
+        // المظهر
+        Button theme = findViewById(R.id.btnTheme);
+        theme.setText("الثيم: " + Themes.NAMES[Themes.index(this)]);
+        theme.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle("اختر الثيم")
+            .setSingleChoiceItems(Themes.NAMES, Themes.index(this), (d, w) -> {
+                d.dismiss();
+                Themes.set(this, w);
+                if (!Net.ip(this).isEmpty()) Net.send(this, Net.base(this) + "theme?v=" + w); // نفس الثيم على التلفاز
+                recreate();
+            }).show());
+
+        // التحديثات
+        ((TextView) findViewById(R.id.versionText)).setText("الإصدار الحالي: " + Updater.currentName(this));
+        findViewById(R.id.btnCheckUpdate).setOnClickListener(v -> {
+            Net.toast(this, "جاري البحث...");
+            Updater.check(this, (newer, err) -> {
+                if (newer != null) Updater.prompt(this, newer);
+                else Net.toast(this, err != null ? err : "لديك أحدث إصدار ✓");
+            });
+        });
+        findViewById(R.id.btnUpdateTv).setOnClickListener(v -> {
+            if (Net.ip(this).isEmpty()) { Net.toast(this, "اتصل بالتلفاز أولاً"); return; }
+            Net.get(this, Net.base(this) + "update", body -> new AlertDialog.Builder(this)
+                .setMessage("بدأ التلفاز بالبحث عن التحديث. إن وُجد ستظهر نافذة التثبيت على شاشة التلفاز، اضغط «تحديث» بالريموت.")
+                .setPositiveButton("حسناً", null).show());
+        });
     }
 
     @Override public void onWindowFocusChanged(boolean hasFocus) {

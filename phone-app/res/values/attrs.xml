@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources><attr name="tBg1" format="color"/><attr name="tBg2" format="color"/><attr name="tBg3" format="color"/><attr name="tGlow1" format="color"/><attr name="tGlow2" format="color"/><attr name="tAccA" format="color"/><attr name="tAccB" format="color"/><attr name="tFocus" format="color"/></resources>

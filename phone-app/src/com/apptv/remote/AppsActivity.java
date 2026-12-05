@@ -15,7 +15,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /** قائمة تطبيقات التلفاز: اضغط على أي تطبيق لفتحه. */
-public class AppsActivity extends Activity {
+public class AppsActivity extends BaseActivity {
     private LinearLayout list;
     private final ExecutorService icons = Executors.newFixedThreadPool(4);
 

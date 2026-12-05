@@ -2,10 +2,79 @@
 <resources>
     <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
         <item name="android:windowBackground">@drawable/bg_app</item>
-        <item name="android:statusBarColor">@color/bg_top</item>
-        <item name="android:navigationBarColor">@color/bg_bottom</item>
-        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:statusBarColor">?attr/tBg1</item>
+        <item name="android:navigationBarColor">?attr/tBg3</item>
+        <item name="android:colorAccent">?attr/tAccB</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="tBg1">#3A3A3F</item>
+        <item name="tBg2">#232326</item>
+        <item name="tBg3">#141416</item>
+        <item name="tGlow1">#26FFFFFF</item>
+        <item name="tGlow2">#1AD1D1D6</item>
+        <item name="tAccA">#FFFFFF</item>
+        <item name="tAccB">#C7C7CC</item>
+        <item name="tFocus">#FFFFFF</item>
+    </style>
+
+    <style name="AppTheme.Graphite" parent="AppTheme">
+        <item name="tBg1">#3A3A3F</item>
+        <item name="tBg2">#232326</item>
+        <item name="tBg3">#141416</item>
+        <item name="tGlow1">#26FFFFFF</item>
+        <item name="tGlow2">#1AD1D1D6</item>
+        <item name="tAccA">#FFFFFF</item>
+        <item name="tAccB">#C7C7CC</item>
+        <item name="tFocus">#FFFFFF</item>
+    </style>
+    <style name="AppTheme.Black" parent="AppTheme">
+        <item name="tBg1">#121214</item>
+        <item name="tBg2">#0A0A0B</item>
+        <item name="tBg3">#050505</item>
+        <item name="tGlow1">#22FFFFFF</item>
+        <item name="tGlow2">#18BDBDBD</item>
+        <item name="tAccA">#FFFFFF</item>
+        <item name="tAccB">#C7C7CC</item>
+        <item name="tFocus">#FFFFFF</item>
+    </style>
+    <style name="AppTheme.Midnight" parent="AppTheme">
+        <item name="tBg1">#13224A</item>
+        <item name="tBg2">#0A1430</item>
+        <item name="tBg3">#050914</item>
+        <item name="tGlow1">#552563EB</item>
+        <item name="tGlow2">#3338BDF8</item>
+        <item name="tAccA">#E0F2FE</item>
+        <item name="tAccB">#93C5FD</item>
+        <item name="tFocus">#93C5FD</item>
+    </style>
+    <style name="AppTheme.Gold" parent="AppTheme">
+        <item name="tBg1">#2A2313</item>
+        <item name="tBg2">#15110A</item>
+        <item name="tBg3">#070604</item>
+        <item name="tGlow1">#40D4AF37</item>
+        <item name="tGlow2">#26B8860B</item>
+        <item name="tAccA">#F7E7B4</item>
+        <item name="tAccB">#C9A227</item>
+        <item name="tFocus">#E9C46A</item>
+    </style>
+    <style name="AppTheme.Emerald" parent="AppTheme">
+        <item name="tBg1">#0B2E25</item>
+        <item name="tBg2">#061A15</item>
+        <item name="tBg3">#020A08</item>
+        <item name="tGlow1">#4010B981</item>
+        <item name="tGlow2">#2634D399</item>
+        <item name="tAccA">#D1FAE5</item>
+        <item name="tAccB">#6EE7B7</item>
+        <item name="tFocus">#6EE7B7</item>
+    </style>
+    <style name="AppTheme.Wine" parent="AppTheme">
+        <item name="tBg1">#3A0F1B</item>
+        <item name="tBg2">#1E070D</item>
+        <item name="tBg3">#0D0306</item>
+        <item name="tGlow1">#40E11D48</item>
+        <item name="tGlow2">#26FB7185</item>
+        <item name="tAccA">#FFE4E6</item>
+        <item name="tAccB">#FDA4AF</item>
+        <item name="tFocus">#FDA4AF</item>
     </style>
 
     <style name="Glass" />

@@ -40,10 +40,22 @@
         </LinearLayout>
 
         <LinearLayout style="@style/Glass.Card">
+            <TextView style="@style/Glass.Title" android:text="المظهر"/>
+            <Button android:id="@+id/btnTheme" style="@style/Glass.Button" android:drawableStart="@drawable/ic_palette" android:drawablePadding="10dp"/>
+        </LinearLayout>
+
+        <LinearLayout style="@style/Glass.Card">
+            <TextView style="@style/Glass.Title" android:text="التحديثات"/>
+            <TextView android:id="@+id/versionText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:textColor="@color/text_primary" android:textSize="14sp"/>
+            <Button android:id="@+id/btnCheckUpdate" style="@style/Glass.Button.Accent" android:text="البحث عن تحديث"/>
+            <Button android:id="@+id/btnUpdateTv" style="@style/Glass.Button" android:layout_marginTop="8dp" android:drawableStart="@drawable/ic_tv" android:drawablePadding="10dp" android:text="تحديث تطبيق التلفاز"/>
+        </LinearLayout>
+
+        <LinearLayout style="@style/Glass.Card">
             <TextView style="@style/Glass.Title" android:text="نصائح"/>
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="13sp" android:lineSpacingExtra="5dp"
                 android:text="• شارك أي رابط أو صورة أو ملف من أي تطبيق واختر «إرسال للتلفاز».\n• رمز الاقتران يظهر في الشاشة الرئيسية لتطبيق التلفاز.\n• في لوحة اللمس: إصبعان للتمرير.\n• في ملفات التلفاز: اضغط على ملف لتشغيله على التلفاز."/>
         </LinearLayout>
-        <TextView style="@style/Glass.Credit" android:text="Remote M92 • 2.1\nصمم في KSA\nبواسطة MAJED Al-ZAHRANI"/>
+        <TextView style="@style/Glass.Credit" android:text="صمم في KSA\nبواسطة MAJED Al-ZAHRANI"/>
     </LinearLayout>
 </ScrollView>

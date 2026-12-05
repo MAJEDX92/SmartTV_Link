@@ -128,6 +128,13 @@ public final class Net {
         });
     }
 
+    /** يفتح نتائج بحث يوتيوب على التلفاز (يفتحها تطبيق YouTube للتلفاز) */
+    public static void youtube(final Activity act, String query) {
+        if (query == null || query.trim().isEmpty()) return;
+        get(act, base(act) + "open?url=" + q("https://www.youtube.com/results?search_query=" + q(query.trim())),
+            body -> toast(act, "يبحث الآن في يوتيوب على التلفاز"));
+    }
+
     public static void fail(Activity act) {
         toast(act, "تعذر الاتصال بالتلفاز. تأكد من الـ IP وأن التطبيق يعمل");
     }

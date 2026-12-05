@@ -5,7 +5,7 @@ import android.os.Bundle;
 import android.view.MotionEvent;
 
 /** لوحة لمس: إصبع لتحريك المؤشر، نقرة للضغط، إصبعان للتمرير. */
-public class TouchpadActivity extends Activity {
+public class TouchpadActivity extends BaseActivity {
     private String base;
     private float lastX, lastY, downX, downY, accX, accY;
     private long downTime, lastSend;

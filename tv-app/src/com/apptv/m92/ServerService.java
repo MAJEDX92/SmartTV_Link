@@ -50,6 +50,7 @@ public class ServerService extends Service {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) startForeground(1, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         else startForeground(1, n);
         running = true;
+        main.post(updateLoop);
         new Thread(() -> {
             try {
                 server = new ServerSocket();
@@ -67,7 +68,18 @@ public class ServerService extends Service {
 
     @Override public int onStartCommand(Intent i, int f, int id) { return START_STICKY; }
 
+    private final Runnable updateLoop = new Runnable() { public void run() {
+        Updater.check(ServerService.this, (newer, err) -> {
+            if (newer == null) return;
+            Updater.notifyAvailable(ServerService.this, newer);
+            TvAccessibilityService acc = TvAccessibilityService.instance;
+            if (acc != null) acc.showToast("تحديث جديد متوفر", "الإصدار " + newer.name + " · افتح TV M92 للتحديث", R.drawable.ic_update);
+        });
+        main.postDelayed(this, 6 * 3600 * 1000L);
+    }};
+
     @Override public void onDestroy() {
+        main.removeCallbacksAndMessages(null);
         running = false;
         try { if (server != null) server.close(); } catch (Exception ignored) {}
         super.onDestroy();
@@ -168,6 +180,55 @@ public class ServerService extends Service {
                     else if (q.containsKey("dx")) acc.moveMouse(toInt(q.get("dx")), toInt(q.get("dy")));
                     break;
                 }
+                // ---------- العرض على الشاشة بدون حفظ ----------
+                case "/cast/text": {
+                    final String t = q.get("v"); final float size = q.containsKey("size") ? toInt(q.get("size")) : 56;
+                    final boolean b = "1".equals(q.get("board"));
+                    onCast(v -> { v.setBoard(b); v.setText(t, size); });
+                    break;
+                }
+                case "/cast/draw": {
+                    String[] pts = q.containsKey("p") ? q.get("p").split(";") : new String[0];
+                    final float[] xy = new float[pts.length * 2];
+                    int k = 0;
+                    for (String pt : pts) {
+                        int comma = pt.indexOf(',');
+                        if (comma < 0) continue;
+                        try { xy[k] = Float.parseFloat(pt.substring(0, comma)); xy[k + 1] = Float.parseFloat(pt.substring(comma + 1)); k += 2; } catch (Exception ignored) {}
+                    }
+                    final float[] use = java.util.Arrays.copyOf(xy, k);
+                    int color = 0xFFFFFFFF;
+                    try { color = 0xFF000000 | Integer.parseInt(q.get("c"), 16); } catch (Exception ignored) {}
+                    final int col = color; final float width = q.containsKey("w") ? toInt(q.get("w")) : 6;
+                    final boolean fresh = "1".equals(q.get("n"));
+                    onCast(v -> v.addPoints(use, col, width, fresh));
+                    break;
+                }
+                case "/cast/undo": onCast(CastView::undo); break;
+                case "/cast/clear": onCast(CastView::clear); break;
+                case "/cast/board": { final boolean b = "1".equals(q.get("v")); onCast(v -> v.setBoard(b)); break; }
+                case "/cast/close": closeCast(); break;
+                case "/cast/media": {
+                    String fn = headers.get("x-filename"), len = headers.get("content-length");
+                    if (fn == null || len == null) { resp = "FAIL"; break; }
+                    fn = new File(URLDecoder.decode(fn, "UTF-8")).getName();
+                    File dir = new File(getCacheDir(), "cast");
+                    File[] old = dir.listFiles();
+                    if (old != null) for (File o : old) o.delete();
+                    dir.mkdirs();
+                    File tmp = new File(dir, fn.isEmpty() ? "cast.jpg" : fn);
+                    receive(is, tmp, Long.parseLong(len));
+                    if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.hideCast();
+                    Intent i = new Intent(this, CastActivity.class).putExtra("media", tmp.getAbsolutePath());
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    launcher().startActivity(i);
+                    break;
+                }
+                // ---------- مزايا ----------
+                case "/timer": resp = setSleepTimer(toInt(q.get("min"))); break;
+                case "/update": Updater.installHeadless(this); resp = "تأكد من نافذة التثبيت على التلفاز"; break;
+                case "/theme": Themes.set(this, toInt(q.get("v"))); break;
+                case "/info": resp = "version=" + Updater.currentName(this) + "\ntimer=" + timerLeftMin(); break;
                 case "/apps": resp = listApps(); break;
                 case "/launch": resp = launchApp(q.get("pkg")) ? "OK" : "FAIL"; break;
                 case "/list": resp = listFiles(q.get("path")); break;
@@ -207,6 +268,65 @@ public class ServerService extends Service {
         acc.requestFrame();
         for (int i = 0; i < 25 && TvAccessibilityService.shotTime < asked - 300; i++) Thread.sleep(30);
         return TvAccessibilityService.shot;
+    }
+
+    // ================= العرض على الشاشة =================
+    interface CastOp { void run(CastView v); }
+    private final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+
+    /** يجهّز لوحة العرض (فوق الشاشة عبر خدمة التحكم، أو شاشة سوداء احتياطاً) ثم ينفّذ العملية */
+    private void onCast(final CastOp op) throws InterruptedException {
+        if (CastView.current == null) {
+            TvAccessibilityService acc = TvAccessibilityService.instance;
+            if (acc != null && !CastActivity.isOpen()) acc.showCast();
+            else {
+                Intent i = new Intent(this, CastActivity.class);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                launcher().startActivity(i);
+            }
+            for (int n = 0; n < 60 && CastView.current == null; n++) Thread.sleep(25);
+        }
+        final CastView v = CastView.current;
+        if (v != null) main.post(() -> op.run(v));
+    }
+
+    private void closeCast() {
+        TvAccessibilityService acc = TvAccessibilityService.instance;
+        if (acc != null) acc.hideCast();
+        CastActivity.closeAll();
+    }
+
+    private static void receive(InputStream is, File out, long len) throws Exception {
+        FileOutputStream fos = new FileOutputStream(out);
+        byte[] b = new byte[64 * 1024]; int r;
+        while (len > 0 && (r = is.read(b, 0, (int) Math.min(b.length, len))) != -1) { fos.write(b, 0, r); len -= r; }
+        fos.close();
+    }
+
+    // ================= مؤقت النوم =================
+    private long sleepAt = 0;
+    private final Runnable sleepNow = () -> {
+        sleepAt = 0;
+        TvAccessibilityService acc = TvAccessibilityService.instance;
+        if (acc != null) acc.handleKey("SLEEP");
+    };
+
+    private String setSleepTimer(int minutes) {
+        main.removeCallbacks(sleepNow);
+        TvAccessibilityService acc = TvAccessibilityService.instance;
+        if (minutes <= 0) {
+            sleepAt = 0;
+            if (acc != null) acc.showToast("تم إلغاء مؤقت النوم", "", R.drawable.ic_timer);
+            return "OFF";
+        }
+        sleepAt = System.currentTimeMillis() + minutes * 60000L;
+        main.postDelayed(sleepNow, minutes * 60000L);
+        if (acc != null) acc.showToast("مؤقت النوم", "ستنطفئ الشاشة بعد " + minutes + " دقيقة", R.drawable.ic_timer);
+        return "OK";
+    }
+
+    private int timerLeftMin() {
+        return sleepAt == 0 ? 0 : (int) Math.max(1, (sleepAt - System.currentTimeMillis()) / 60000L);
     }
 
     private static int toInt(String s) { try { return Integer.parseInt(s.trim()); } catch (Exception e) { return 0; } }

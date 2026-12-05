@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
-        <shape><gradient android:type="linear" android:angle="315" android:startColor="#121214" android:centerColor="#0A0A0B" android:endColor="#050505"/></shape>
+        <shape><gradient android:type="linear" android:angle="315" android:startColor="?attr/tBg1" android:centerColor="?attr/tBg2" android:endColor="?attr/tBg3"/></shape>
     </item>
     <item android:gravity="top|start" android:width="420dp" android:height="420dp" android:top="-170dp" android:left="-170dp">
-        <shape android:shape="oval"><gradient android:type="radial" android:gradientRadius="210dp" android:startColor="#22FFFFFF" android:endColor="#00FFFFFF"/></shape>
+        <shape android:shape="oval"><gradient android:type="radial" android:gradientRadius="210dp" android:startColor="?attr/tGlow1" android:endColor="#00000000"/></shape>
     </item>
     <item android:gravity="bottom|end" android:width="460dp" android:height="460dp" android:bottom="-180dp" android:right="-180dp">
-        <shape android:shape="oval"><gradient android:type="radial" android:gradientRadius="230dp" android:startColor="#18BDBDBD" android:endColor="#00BDBDBD"/></shape>
+        <shape android:shape="oval"><gradient android:type="radial" android:gradientRadius="230dp" android:startColor="?attr/tGlow2" android:endColor="#00000000"/></shape>
     </item>
 </layer-list>

@@ -17,6 +17,15 @@
                 android:padding="10dp" android:src="@drawable/ic_settings" android:contentDescription="الإعدادات"/>
         </LinearLayout>
 
+        <!-- شريط التحديث -->
+        <LinearLayout android:id="@+id/updateBar" android:layout_width="match_parent" android:layout_height="52dp" android:orientation="horizontal" android:gravity="center_vertical"
+            android:background="@drawable/bg_accent" android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_marginBottom="14dp" android:clickable="true" android:focusable="true" android:visibility="gone">
+            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_update" android:tint="@color/on_accent"/>
+            <TextView android:id="@+id/updateText" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp"
+                android:text="تحديث جديد متوفر" android:textColor="@color/on_accent" android:textSize="14sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="تحديث الآن ›" android:textColor="@color/on_accent" android:textSize="13sp"/>
+        </LinearLayout>
+
         <!-- لوحة الأسهم -->
         <LinearLayout style="@style/Glass.Card" android:gravity="center_horizontal" android:paddingTop="24dp" android:paddingBottom="20dp">
             <FrameLayout android:layout_width="240dp" android:layout_height="240dp" android:background="@drawable/bg_dpad">
@@ -102,6 +111,20 @@
                 <LinearLayout android:id="@+id/btnSleep" style="@style/Glass.Tile">
                     <ImageView style="@style/Glass.TileIcon" android:src="@drawable/ic_power"/>
                     <TextView style="@style/Glass.TileLabel" android:text="إطفاء الشاشة"/>
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <LinearLayout android:id="@+id/btnCast" style="@style/Glass.Tile">
+                    <ImageView style="@style/Glass.TileIcon" android:src="@drawable/ic_cast"/>
+                    <TextView style="@style/Glass.TileLabel" android:text="العرض على التلفاز"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/btnYoutube" style="@style/Glass.Tile">
+                    <ImageView style="@style/Glass.TileIcon" android:src="@drawable/ic_video"/>
+                    <TextView style="@style/Glass.TileLabel" android:text="بحث يوتيوب"/>
+                </LinearLayout>
+                <LinearLayout android:id="@+id/btnTimer" style="@style/Glass.Tile">
+                    <ImageView style="@style/Glass.TileIcon" android:src="@drawable/ic_timer"/>
+                    <TextView style="@style/Glass.TileLabel" android:text="مؤقت النوم"/>
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

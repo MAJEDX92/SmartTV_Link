@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.Editable;
@@ -11,7 +12,7 @@ import android.text.TextWatcher;
 import android.widget.EditText;
 import android.widget.Switch;
 
-public class TypeActivity extends Activity {
+public class TypeActivity extends BaseActivity {
     private EditText input;
     private Switch live;
     private final Handler handler = new Handler();
@@ -27,6 +28,15 @@ public class TypeActivity extends Activity {
         live.setOnCheckedChangeListener((v, on) -> Net.prefs(this).edit().putBoolean("live_type", on).apply());
 
         findViewById(R.id.btnSendText).setOnClickListener(v -> push(true));
+        findViewById(R.id.btnYt).setOnClickListener(v -> Net.youtube(this, input.getText().toString()));
+        findViewById(R.id.btnMic).setOnClickListener(v -> {
+            try {
+                Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                i.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "ar-SA");
+                startActivityForResult(i, 1);
+            } catch (Exception e) { Net.toast(this, "الكتابة بالصوت غير متاحة في جوالك"); }
+        });
         findViewById(R.id.btnPaste).setOnClickListener(v -> {
             ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
             ClipData clip = cm != null ? cm.getPrimaryClip() : null;
@@ -46,6 +56,16 @@ public class TypeActivity extends Activity {
                 handler.postDelayed(liveSend, 350);
             }
         });
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (res != RESULT_OK || data == null) return;
+        java.util.ArrayList<String> r = data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+        if (r == null || r.isEmpty()) return;
+        input.append((input.length() > 0 ? " " : "") + r.get(0));
+        input.setSelection(input.length());
+        if (!live.isChecked()) push(true);
     }
 
     private void push(final boolean clear) {
