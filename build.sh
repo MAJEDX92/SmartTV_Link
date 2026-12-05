@@ -13,7 +13,7 @@ build_app() {
     echo "Building $APP_NAME..."
     aapt2 compile --dir "$RES" -o "$GEN/res.zip"
     aapt2 link -o "$GEN/base.apk" -I android.jar --manifest "$MAN" --java "$GEN" --auto-add-overlay "$GEN/res.zip"
-    javac -source 8 -target 8 -bootclasspath android.jar -d "$CLS" -classpath "$CLS" "$GEN/$PKG/R.java" $(find "$SRC" -name "*.java")
+    javac --release 8 -encoding UTF-8 -d "$CLS" -classpath "android.jar:$CLS" "$GEN/$PKG/R.java" $(find "$SRC" -name "*.java")
     d8 --lib android.jar --output "$CLS" $(find "$CLS" -name "*.class")
     cp "$GEN/base.apk" "$APK_DIR/${APP_NAME}.apk"
     cd "$CLS" && zip -q -r "../$APK_DIR/${APP_NAME}.apk" classes.dex && cd ..
