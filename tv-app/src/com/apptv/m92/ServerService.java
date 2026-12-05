@@ -94,8 +94,9 @@ public class ServerService extends Service {
                 String fn = null;
                 int len = 0;
                 for (String l : lines) {
-                    if (l.startsWith("X-Filename: ")) fn = l.substring(12).trim();
-                    if (l.startsWith("Content-Length: ")) len = Integer.parseInt(l.substring(16).trim());
+                    String ll = l.toLowerCase();
+                    if (ll.startsWith("x-filename:")) fn = new File(URLDecoder.decode(l.substring(11).trim(), "UTF-8")).getName();
+                    if (ll.startsWith("content-length:")) len = Integer.parseInt(l.substring(15).trim());
                 }
                 if (fn != null && len > 0) saveFile(is, fn, len);
             } else if (req.startsWith("GET /key?")) {
@@ -109,7 +110,7 @@ public class ServerService extends Service {
                 performMedia(v);
             } else if (req.startsWith("GET /type?")) {
                 String v = URLDecoder.decode(req.split("v=")[1].split(" ")[0], "UTF-8");
-                if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.typeText(v);
+                resp = (TvAccessibilityService.instance != null && TvAccessibilityService.instance.typeText(v)) ? "OK" : "NO_FIELD";
             } else if (req.startsWith("GET /mouse?")) {
                 String q = req.split("\\?")[1].split(" ")[0];
                 try {
@@ -117,6 +118,11 @@ public class ServerService extends Service {
                         if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.showMouse(true);
                     } else if (q.contains("show=false")) {
                         if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.showMouse(false);
+                    } else if (q.contains("click=")) {
+                        if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.clickMouse();
+                    } else if (q.contains("scroll=")) {
+                        int amount = Integer.parseInt(q.split("scroll=")[1].split("&")[0]);
+                        if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.scroll(amount);
                     } else if (q.contains("dx=")) {
                         int dx = Integer.parseInt(q.split("&")[0].replace("dx=", ""));
                         int dy = Integer.parseInt(q.split("&")[1].replace("dy=", ""));

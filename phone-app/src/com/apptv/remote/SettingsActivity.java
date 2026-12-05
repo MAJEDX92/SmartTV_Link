@@ -30,10 +30,20 @@ public class SettingsActivity extends Activity {
         loadClipboard();
         
         list.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() { public void onItemClick(android.widget.AdapterView<?> p, View v, int pos, long id) {
+            if (pos >= keys.size()) return;
             String key = keys.get(pos);
-            prefs.edit().putBoolean(key + "_pinned", true).apply();
-            Toast.makeText(SettingsActivity.this, "تم تثبيت النص بالدبوس 📌", Toast.LENGTH_SHORT).show();
+            boolean pinned = !prefs.getBoolean(key + "_pinned", false);
+            prefs.edit().putBoolean(key + "_pinned", pinned).apply();
+            Toast.makeText(SettingsActivity.this, pinned ? "تم التثبيت 📌" : "تم إلغاء التثبيت", Toast.LENGTH_SHORT).show();
             loadClipboard();
+        }});
+        list.setOnItemLongClickListener(new android.widget.AdapterView.OnItemLongClickListener() { public boolean onItemLongClick(android.widget.AdapterView<?> p, View v, int pos, long id) {
+            if (pos >= keys.size()) return true;
+            String key = keys.get(pos);
+            prefs.edit().remove(key).remove(key + "_time").remove(key + "_pinned").apply();
+            Toast.makeText(SettingsActivity.this, "تم الحذف", Toast.LENGTH_SHORT).show();
+            loadClipboard();
+            return true;
         }});
 
         findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() { public void onClick(View v) { finish(); } });
@@ -43,10 +53,14 @@ public class SettingsActivity extends Activity {
         displayItems.clear(); keys.clear();
         long now = System.currentTimeMillis();
         Map<String, ?> all = prefs.getAll();
-        for (Map.Entry<String, ?> entry : all.entrySet()) {
-            String key = entry.getKey();
+        ArrayList<String> sorted = new ArrayList<>(all.keySet());
+        java.util.Collections.sort(sorted, java.util.Collections.reverseOrder()); // الأحدث أولاً
+        android.content.SharedPreferences.Editor ed = prefs.edit();
+        for (String key : sorted) {
+            Object val = all.get(key);
             if (key.startsWith("clip_") && !key.endsWith("_time") && !key.endsWith("_pinned")) {
-                String text = (String) entry.getValue();
+                if (!(val instanceof String)) continue;
+                String text = (String) val;
                 long time = prefs.getLong(key + "_time", 0);
                 boolean pinned = prefs.getBoolean(key + "_pinned", false);
                 long days = (now - time) / (1000 * 60 * 60 * 24);
@@ -54,10 +68,11 @@ public class SettingsActivity extends Activity {
                     displayItems.add((pinned ? "📌 " : "📋 ") + text);
                     keys.add(key);
                 } else {
-                    prefs.edit().remove(key).remove(key + "_time").remove(key + "_pinned").apply();
+                    ed.remove(key).remove(key + "_time").remove(key + "_pinned");
                 }
             }
         }
+        ed.apply();
         if (displayItems.isEmpty()) displayItems.add("لا توجد نصوص محفوظة");
         adapter.notifyDataSetChanged();
     }

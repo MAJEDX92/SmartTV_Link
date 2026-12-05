@@ -57,7 +57,7 @@ public class TvAccessibilityService extends AccessibilityService {
         }
     }
 
-    public void typeText(String text) {
+    public boolean typeText(String text) {
         AccessibilityNodeInfo node = getRootInActiveWindow();
         if (node != null) {
             AccessibilityNodeInfo focused = node.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
@@ -65,17 +65,24 @@ public class TvAccessibilityService extends AccessibilityService {
             if (focused != null) {
                 Bundle args = new Bundle();
                 args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text);
-                focused.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args);
+                return focused.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args);
             }
         }
+        return false;
     }
 
-    public void showMouse(boolean show) {
+    private final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+
+    public void showMouse(final boolean show) {
+        main.post(new Runnable() { public void run() { showMouseNow(show); } });
+    }
+
+    private void showMouseNow(boolean show) {
         if (show && cursor == null) {
             cursor = new ImageView(this);
             cursor.setBackgroundColor(Color.parseColor("#FF0000")); // لون المؤشر (أحمر)
             int size = 30; // حجم المؤشر
-            lp = new WindowManager.LayoutParams(size, size, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
+            lp = new WindowManager.LayoutParams(size, size, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, PixelFormat.TRANSLUCENT);
             lp.gravity = Gravity.TOP | Gravity.LEFT;
             lp.x = 500; lp.y = 500;
             wm.addView(cursor, lp);
@@ -85,10 +92,37 @@ public class TvAccessibilityService extends AccessibilityService {
         }
     }
 
-    public void moveMouse(int dx, int dy) {
-        if (cursor != null && lp != null) {
-            lp.x += dx; lp.y += dy;
+    public void moveMouse(final int dx, final int dy) {
+        main.post(new Runnable() { public void run() {
+            if (cursor == null || lp == null) return;
+            android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+            lp.x = Math.max(0, Math.min(dm.widthPixels - 1, lp.x + dx));
+            lp.y = Math.max(0, Math.min(dm.heightPixels - 1, lp.y + dy));
             wm.updateViewLayout(cursor, lp);
-        }
+        }});
+    }
+
+    public void clickMouse() {
+        if (lp == null) return;
+        android.graphics.Path p = new android.graphics.Path();
+        p.moveTo(lp.x + 2, lp.y + 2);
+        gesture(p, 50);
+    }
+
+    public void scroll(int amount) {
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        float x = lp != null ? lp.x : dm.widthPixels / 2f;
+        float y = dm.heightPixels / 2f;
+        float dist = Math.max(-dm.heightPixels / 3f, Math.min(dm.heightPixels / 3f, amount * 3f));
+        android.graphics.Path p = new android.graphics.Path();
+        p.moveTo(x, y);
+        p.lineTo(x, Math.max(1, Math.min(dm.heightPixels - 1, y + dist)));
+        gesture(p, 200);
+    }
+
+    private void gesture(android.graphics.Path p, long ms) {
+        android.accessibilityservice.GestureDescription.Builder b = new android.accessibilityservice.GestureDescription.Builder();
+        b.addStroke(new android.accessibilityservice.GestureDescription.StrokeDescription(p, 0, ms));
+        dispatchGesture(b.build(), null, null);
     }
 }

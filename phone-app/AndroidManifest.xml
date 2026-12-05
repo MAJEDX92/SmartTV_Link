@@ -3,7 +3,6 @@
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34" />
     <supports-screens android:smallScreens="true" android:normalScreens="true" android:largeScreens="true" android:xlargeScreens="true" android:anyDensity="true" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <application android:label="Remote M92" android:icon="@drawable/ic_launcher" 
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar" 
         android:usesCleartextTraffic="true"
@@ -15,5 +14,6 @@
         </activity>
         <activity android:name=".FileBrowserActivity" />
         <activity android:name=".ScreenViewActivity" />
+        <activity android:name=".TouchpadActivity" />
     </application>
 </manifest>
