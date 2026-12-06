@@ -108,6 +108,13 @@ public class SettingsActivity extends BaseActivity {
                 else Net.toast(this, err != null ? err : "لديك أحدث إصدار ✓");
             });
         });
+        findViewById(R.id.btnDeleteAllFiles).setOnClickListener(v -> {
+            if (!Net.configured(this)) { Net.toast(this, "اتصل بالتلفاز أولاً"); return; }
+            new AlertDialog.Builder(this).setMessage("حذف كل الملفات (فيديو وصور وموسيقى ومستندات) من التلفاز نهائياً؟")
+                .setPositiveButton("حذف", (d, w) -> Net.get(this, Net.base(this) + "deleteall", body ->
+                    Net.toast(this, "OK".equals(body.trim()) ? "تم حذف كل الملفات" : "تعذر الحذف")))
+                .setNegativeButton("إلغاء", null).show();
+        });
         findViewById(R.id.btnUpdateTv).setOnClickListener(v -> {
             if (!Net.configured(this)) { Net.toast(this, "اتصل بالتلفاز أولاً"); return; }
             Net.get(this, Net.base(this) + "update", body -> new AlertDialog.Builder(this)

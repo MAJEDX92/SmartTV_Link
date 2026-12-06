@@ -145,13 +145,22 @@ public class TvAccessibilityService extends AccessibilityService {
 
     /** يراقب نافذة تأكيد الحذف القياسية لبضع ثوانٍ، ويضغط زر التأكيد فور ظهوره. */
     public void confirmUninstallDialog() {
+        watchAndClick(new String[]{"حذف", "إلغاء التثبيت", "موافق", "نعم", "OK", "Uninstall", "DELETE", "YES"});
+    }
+
+    /** يراقب نافذة تثبيت APK (قد تظهر مرتين: تحذير المصدر ثم التثبيت نفسه) ويضغط المتابعة/التثبيت تلقائياً. */
+    public void confirmInstallDialog() {
+        watchAndClick(new String[]{"تثبيت", "التالي", "متابعة", "السماح", "موافق", "نعم",
+            "INSTALL", "Install", "NEXT", "Next", "OK", "DONE", "تم"});
+    }
+
+    private void watchAndClick(String[] labels) {
         new Thread(() -> {
-            String[] yes = {"حذف", "إلغاء التثبيت", "موافق", "نعم", "OK", "Uninstall", "DELETE", "YES"};
-            for (int n = 0; n < 40; n++) { // حتى 10 ثوانٍ
+            for (int n = 0; n < 80; n++) { // حتى 20 ثانية، لأن نافذة التثبيت قد تحتاج خطوتين
                 AccessibilityNodeInfo root = getRootInActiveWindow();
                 if (root != null) {
-                    AccessibilityNodeInfo btn = findByText(root, yes);
-                    if (btn != null && btn.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return;
+                    AccessibilityNodeInfo btn = findByText(root, labels);
+                    if (btn != null) btn.performAction(AccessibilityNodeInfo.ACTION_CLICK);
                 }
                 try { Thread.sleep(250); } catch (InterruptedException ignored) { return; }
             }

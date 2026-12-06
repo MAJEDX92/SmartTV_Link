@@ -78,7 +78,31 @@ public class PlayerActivity extends BaseActivity {
         else if (cat.equals(Media.PICTURES)) showImage();
         else if (Media.isPdf(f.getName())) openPdf();
         else if (Media.isText(f.getName())) showText();
-        else info(R.drawable.ic_doc, f.getName(), "لا يمكن عرض هذا النوع داخل التطبيق · " + Media.size(f.length()));
+        else openExternally(f);
+    }
+
+    /** أي نوع ملف آخر (APK، مستندات Office، أرشيف...): يُفتح بتطبيق خارجي مناسب على التلفاز. */
+    private void openExternally(File f) {
+        boolean apk = f.getName().toLowerCase(Locale.ROOT).endsWith(".apk");
+        try {
+            android.net.Uri uri = SimpleFileProvider.uriFor(f);
+            String mime = apk ? "application/vnd.android.package-archive" : guessMime(f.getName());
+            android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW);
+            i.setDataAndType(uri, mime);
+            i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION | android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+            if (apk && TvAccessibilityService.instance != null) TvAccessibilityService.instance.confirmInstallDialog();
+            finish();
+        } catch (Exception e) {
+            info(R.drawable.ic_doc, f.getName(), apk ? "لا يوجد مثبّت حزم على هذا التلفاز"
+                : "لا يوجد تطبيق على التلفاز يفتح هذا النوع · " + Media.size(f.length()));
+        }
+    }
+
+    private static String guessMime(String name) {
+        String ext = Media.ext(name);
+        String type = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
+        return type != null ? type : "*/*";
     }
 
     // ---------------- فيديو وموسيقى ----------------

@@ -277,6 +277,7 @@ public class ServerService extends Service {
                 case "/appdelete": resp = deleteApp(q.get("pkg")) ? "OK" : "FAIL"; break;
                 case "/list": resp = listFiles(q.get("path")); break;
                 case "/delete": resp = deletePath(q.get("path")); break;
+                case "/deleteall": deleteRec(Media.root()); Media.clearLog(this); resp = "OK"; break;
                 case "/rename": resp = renamePath(q.get("from"), q.get("to")); break;
                 default:
                     send(os, 404, "text/plain", "not found".getBytes()); s.close(); return;

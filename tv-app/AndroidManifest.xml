@@ -23,6 +23,8 @@
 
     <application android:label="TV M92" android:icon="@drawable/ic_launcher" android:banner="@drawable/banner"
         android:theme="@style/AppTheme" android:usesCleartextTraffic="true" android:supportsRtl="true">
+        <provider android:name=".SimpleFileProvider" android:authorities="com.apptv.m92.fileprovider"
+            android:exported="false" android:grantUriPermissions="true" />
         <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

@@ -40,7 +40,7 @@ public final class Media {
         }
     }
 
-    private static String ext(String name) {
+    public static String ext(String name) {
         int dot = name.lastIndexOf('.');
         return dot < 0 ? "" : name.substring(dot + 1).toLowerCase(Locale.US);
     }

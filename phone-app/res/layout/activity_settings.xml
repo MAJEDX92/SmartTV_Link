@@ -63,6 +63,11 @@
         </LinearLayout>
 
         <LinearLayout style="@style/Glass.Card">
+            <TextView style="@style/Glass.Title" android:text="الملفات"/>
+            <Button android:id="@+id/btnDeleteAllFiles" style="@style/Glass.Button" android:drawableStart="@drawable/ic_close" android:drawablePadding="10dp" android:text="حذف كل الملفات من التلفاز"/>
+        </LinearLayout>
+
+        <LinearLayout style="@style/Glass.Card">
             <TextView style="@style/Glass.Title" android:text="التحديثات"/>
             <TextView android:id="@+id/versionText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:textColor="?attr/tText" android:textSize="14sp"/>
             <Button android:id="@+id/btnCheckUpdate" style="@style/Glass.Button.Accent" android:text="البحث عن تحديث"/>
