@@ -15,7 +15,7 @@ public final class Media {
     private Media() {}
 
     public static final String VIDEOS = "Videos", PICTURES = "Pictures", MUSIC = "Music", DOCUMENTS = "Documents", APPS = "Apps";
-    public static final String[] CATEGORIES = {VIDEOS, PICTURES, MUSIC, DOCUMENTS};
+    public static final String[] CATEGORIES = {VIDEOS, PICTURES, MUSIC, DOCUMENTS, APPS};
 
     public static File root() { return new File(Environment.getExternalStorageDirectory(), "Download/TV_Inbox"); }
     public static File folder(String cat) { return new File(root(), cat); }

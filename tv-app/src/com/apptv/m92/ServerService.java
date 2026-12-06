@@ -314,6 +314,7 @@ public class ServerService extends Service {
                 case "/approve/set": Pin.prefs(this).edit().putBoolean("approve_devices", "1".equals(q.get("on"))).apply(); resp = "OK"; break;
                 case "/approve/get": resp = Devices.required(this) ? "1" : "0"; break;
                 case "/server/restart": restartListener(); resp = "OK"; break;
+                case "/install/status": resp = AppInstaller.lastStatus + "|" + AppInstaller.lastName; break;
                 case "/background": {
                     String fn = headers.get("x-filename"), len = headers.get("content-length");
                     if (fn == null || len == null) { resp = "FAIL"; break; }
@@ -635,6 +636,12 @@ public class ServerService extends Service {
         if (len > 0) { out.delete(); return; } // انقطع الإرسال
         Media.recordReceived(this, out);
         TvAccessibilityService acc = TvAccessibilityService.instance;
+        if (cat.equals(Media.APPS)) {
+            // تثبيت تلقائي فور الوصول، بلا خطوات إضافية
+            if (acc != null) acc.showToast("جاري تثبيت التطبيق", out.getName(), Media.icon(cat));
+            AppInstaller.install(this, out);
+            return;
+        }
         if (acc != null && Pin.prefs(this).getBoolean("float_notice", true))
             acc.showToast("وصل ملف من الجوال", out.getName() + "  ·  " + Media.label(cat), Media.icon(cat));
         else showNotif("وصل ملف من الجوال", out.getName());

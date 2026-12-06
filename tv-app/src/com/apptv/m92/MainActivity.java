@@ -35,12 +35,13 @@ public class MainActivity extends BaseActivity {
         if (!ServerService.running) startServer(this);
 
         findViewById(R.id.btnSettings).setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-        findViewById(R.id.btnReceived).setOnClickListener(v ->
+        findViewById(R.id.libReceived).setOnClickListener(v ->
             startActivity(new Intent(this, LibraryActivity.class).putExtra("mode", LibraryActivity.RECEIVED)));
         lib(R.id.libVideos, Media.VIDEOS);
         lib(R.id.libPictures, Media.PICTURES);
         lib(R.id.libMusic, Media.MUSIC);
         lib(R.id.libDocuments, Media.DOCUMENTS);
+        lib(R.id.libApps, Media.APPS);
         findViewById(R.id.btnUpdate).setOnClickListener(v -> {
             Updater.Info i = Updater.cached(this);
             if (i != null) Updater.prompt(this, i);
@@ -88,18 +89,24 @@ public class MainActivity extends BaseActivity {
         findViewById(R.id.btnUpdate).setVisibility(upd != null ? View.VISIBLE : View.GONE);
         if (upd != null) ((TextView) findViewById(R.id.updateText)).setText("تحديث " + upd.name);
 
-        int unseen = Media.unseen(this);
-        TextView badge = findViewById(R.id.receivedBadge);
-        badge.setVisibility(unseen > 0 ? View.VISIBLE : View.GONE);
-        badge.setText(unseen > 99 ? "99+" : String.valueOf(unseen));
-
         count(R.id.countVideos, Media.VIDEOS);
         count(R.id.countPictures, Media.PICTURES);
         count(R.id.countMusic, Media.MUSIC);
         count(R.id.countDocuments, Media.DOCUMENTS);
+        count(R.id.countApps, Media.APPS);
+
+        int unseen = Media.unseen(this);
+        int received = Media.received(this).size();
+        ((TextView) findViewById(R.id.countReceived)).setText(
+            unseen > 0 ? (unseen > 99 ? "99+" : unseen) + " جديد" : (received == 0 ? "فارغ" : received + " ملف"));
     }
 
     private void count(int id, String cat) {
+        if (Media.APPS.equals(cat) && !"idle".equals(AppInstaller.lastStatus) && !"done".equals(AppInstaller.lastStatus)) {
+            String s = "installing".equals(AppInstaller.lastStatus) ? "جارٍ تثبيت " + AppInstaller.lastName : "فشل تثبيت " + AppInstaller.lastName;
+            ((TextView) findViewById(id)).setText(s);
+            return;
+        }
         int n = Media.list(cat).size();
         ((TextView) findViewById(id)).setText(n == 0 ? "فارغ" : n + " ملف");
     }

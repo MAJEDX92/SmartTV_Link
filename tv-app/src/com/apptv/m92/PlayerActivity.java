@@ -84,18 +84,16 @@ public class PlayerActivity extends BaseActivity {
     /** أي نوع ملف آخر (APK، مستندات Office، أرشيف...): يُفتح بتطبيق خارجي مناسب على التلفاز. */
     private void openExternally(File f) {
         boolean apk = f.getName().toLowerCase(Locale.ROOT).endsWith(".apk");
+        if (apk) { AppInstaller.install(this, f); finish(); return; }
         try {
             android.net.Uri uri = SimpleFileProvider.uriFor(f);
-            String mime = apk ? "application/vnd.android.package-archive" : guessMime(f.getName());
             android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW);
-            i.setDataAndType(uri, mime);
+            i.setDataAndType(uri, guessMime(f.getName()));
             i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION | android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
-            if (apk && TvAccessibilityService.instance != null) TvAccessibilityService.instance.confirmInstallDialog();
             finish();
         } catch (Exception e) {
-            info(R.drawable.ic_doc, f.getName(), apk ? "لا يوجد مثبّت حزم على هذا التلفاز"
-                : "لا يوجد تطبيق على التلفاز يفتح هذا النوع · " + Media.size(f.length()));
+            info(R.drawable.ic_doc, f.getName(), "لا يوجد تطبيق على التلفاز يفتح هذا النوع · " + Media.size(f.length()));
         }
     }
 
