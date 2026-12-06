@@ -55,6 +55,12 @@
         </LinearLayout>
 
         <LinearLayout style="@style/Glass.Card">
+            <TextView style="@style/Glass.Title" android:text="البث عالي السلاسة"/>
+            <Switch android:id="@+id/swMirrorAlways" android:layout_width="match_parent" android:layout_height="48dp" android:text="إبقاؤه مفعّلاً دائماً على التلفاز (يبدأ تلقائياً)" android:textColor="?attr/tText" android:textSize="14sp"/>
+            <TextView android:id="@+id/mirrorStatusText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="?attr/tText2" android:textSize="12sp" android:text="يعرض الشاشة بجودة أعلى مع الصوت · تُؤكَّد موافقة التلفاز تلقائياً"/>
+        </LinearLayout>
+
+        <LinearLayout style="@style/Glass.Card">
             <TextView style="@style/Glass.Title" android:text="التحكم"/>
             <Switch android:id="@+id/swVolKeys" android:layout_width="match_parent" android:layout_height="48dp" android:text="أزرار الصوت في الجوال تتحكم بالتلفاز" android:textColor="?attr/tText" android:textSize="14sp"/>
             <Switch android:id="@+id/swVibrate" android:layout_width="match_parent" android:layout_height="48dp" android:text="اهتزاز خفيف عند الضغط" android:textColor="?attr/tText" android:textSize="14sp"/>

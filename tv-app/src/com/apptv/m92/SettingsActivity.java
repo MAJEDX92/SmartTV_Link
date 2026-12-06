@@ -94,9 +94,15 @@ public class SettingsActivity extends BaseActivity {
         Ui.row(this, list, R.drawable.ic_screen, "عرض الشاشة بدون موافقة",
             "يبدأ تلقائياً عندما يفتحه الجوال المقترن (عبر خدمة التحكم)",
             TvAccessibilityService.canCapture() ? "جاهز ✓" : Build.VERSION.SDK_INT < 30 ? "غير مدعوم" : "فعّل خدمة التحكم");
-        row(R.drawable.ic_video, "بث عالي السلاسة + الصوت", "حتى 12 صورة/ثانية مع صوت التلفاز · يطلب موافقة التلفاز مرة واحدة", ScreenCaptureService.active ? "يعمل" : "متوقف", v -> {
-            if (ScreenCaptureService.active) { stopService(new Intent(this, ScreenCaptureService.class)); handler.postDelayed(this::build, 400); }
-            else {
+        boolean mAlways = prefs.getBoolean("mirror_always", false);
+        row(R.drawable.ic_video, "بث عالي السلاسة + الصوت", "يبقى مفعّلاً دائماً ويبدأ تلقائياً بعد الإقلاع · تُؤكَّد الموافقة تلقائياً",
+            ScreenCaptureService.active ? "يعمل" + (mAlways ? " · دائم" : "") : mAlways ? "دائم (بانتظار البدء)" : "متوقف", v -> {
+            if (ScreenCaptureService.active) {
+                prefs.edit().putBoolean("mirror_always", false).apply();
+                stopService(new Intent(this, ScreenCaptureService.class));
+                handler.postDelayed(this::build, 400);
+            } else {
+                prefs.edit().putBoolean("mirror_always", true).apply(); // يبقى مفعّلاً عبر الإقلاع
                 if (Build.VERSION.SDK_INT >= 29 && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED)
                     requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, REQ_AUDIO_PERM);
                 startActivityForResult(((MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE)).createScreenCaptureIntent(), REQ_MIRROR);

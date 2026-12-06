@@ -88,6 +88,7 @@ public class SettingsActivity extends BaseActivity {
         toggle(R.id.swLive, "live_type", false);
         toggle(R.id.swAutoScreen, "screen_on", true);
         toggle(R.id.swClip, "clip_save", true);
+        // البث عالي السلاسة الدائم: الحالة واللمستمع يُضبطان في loadMirrorStatus() عند الاتصال
 
         findViewById(R.id.btnClipDays).setOnClickListener(v -> {
             String[] names = new String[DAYS.length];
@@ -205,7 +206,24 @@ public class SettingsActivity extends BaseActivity {
 
     @Override protected void onResume() {
         super.onResume();
-        if (Net.configured(this)) { loadApprove(); loadDevices(); loadCleanStatus(); }
+        if (Net.configured(this)) { loadApprove(); loadDevices(); loadCleanStatus(); loadMirrorStatus(); }
+    }
+
+    private void loadMirrorStatus() {
+        Net.get(this, Net.base(this) + "mirror/status", body -> {
+            String[] p = body.trim().split("\\|");
+            boolean always = p.length > 0 && "1".equals(p[0]);
+            boolean active = p.length > 1 && "1".equals(p[1]);
+            Switch s = findViewById(R.id.swMirrorAlways);
+            s.setOnCheckedChangeListener(null);
+            s.setChecked(always);
+            s.setOnCheckedChangeListener((v, on) -> {
+                if (!Net.configured(this)) { Net.toast(this, "اتصل بالتلفاز أولاً"); return; }
+                Net.get(this, Net.base(this) + (on ? "mirror/auto?on=1" : "mirror/stop"), b -> loadMirrorStatus());
+            });
+            ((TextView) findViewById(R.id.mirrorStatusText)).setText(
+                active ? "يعمل الآن بجودة عالية مع الصوت" : always ? "مفعّل دائم · سيبدأ تلقائياً على التلفاز" : "متوقف · فعّله ليبقى جاهزاً دائماً");
+        });
     }
 
     private void loadCleanStatus() {

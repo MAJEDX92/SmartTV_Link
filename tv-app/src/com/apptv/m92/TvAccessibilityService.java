@@ -154,6 +154,12 @@ public class TvAccessibilityService extends AccessibilityService {
             "INSTALL", "Install", "NEXT", "Next", "OK", "DONE", "تم"});
     }
 
+    /** يراقب نافذة موافقة بث الشاشة (MediaProjection) ويضغط زر البدء تلقائياً، فلا يحتاج المستخدم للمس التلفاز. */
+    public void confirmMirrorDialog() {
+        watchAndClick(new String[]{"ابدأ الآن", "بدء الآن", "ابدأ", "بدء", "السماح", "موافق", "نعم", "تشغيل",
+            "START NOW", "Start now", "START", "Start", "ALLOW", "Allow", "OK", "YES"});
+    }
+
     private void watchAndClick(String[] labels) {
         new Thread(() -> {
             for (int n = 0; n < 80; n++) { // حتى 20 ثانية، لأن نافذة التثبيت قد تحتاج خطوتين

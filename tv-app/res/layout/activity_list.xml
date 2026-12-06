@@ -8,6 +8,7 @@
             <TextView android:id="@+id/titleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="?attr/tText" android:textSize="24sp" android:textStyle="bold"/>
             <TextView android:id="@+id/subtitleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="?attr/tText2" android:textSize="13sp"/>
         </LinearLayout>
+        <ImageButton android:id="@+id/btnAction" style="@style/Glass.Round" android:layout_width="50dp" android:layout_height="50dp" android:padding="13dp" android:visibility="gone" android:contentDescription="إضافة"/>
     </LinearLayout>
     <ScrollView android:id="@+id/listScroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <LinearLayout android:id="@+id/listContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>

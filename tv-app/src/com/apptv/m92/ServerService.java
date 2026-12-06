@@ -54,6 +54,11 @@ public class ServerService extends Service {
         AccGuard.start(this);
         Housekeeper.start(this);
         Relay.start(this);
+        // البث عالي السلاسة "دائم التشغيل": إن فعّله المستخدم، نحاول بدأه تلقائياً بعد الإقلاع.
+        // خدمة التحكم تضغط زر الموافقة تلقائياً. إن منع النظام فتح النافذة في الخلفية، يبقى عرض
+        // الشاشة بدون موافقة (لقطات عبر خدمة التحكم) جاهزاً دائماً كبديل، أو تبدؤه بضغطة من الجوال.
+        if (Pin.prefs(this).getBoolean("mirror_always", false))
+            main.postDelayed(this::startMirror, 6_000);
         new Thread(() -> {
             try {
                 server = new ServerSocket();
@@ -76,6 +81,16 @@ public class ServerService extends Service {
      * قائمة المهام الأخيرة حتى وهي خدمة أمامية (foreground). هذا يعيد تشغيلها فوراً في تلك الحالة،
      * فلا تعتمد "عرض الشاشة" والتحكم على بقاء أحد فاتحاً لقائمة المهام أو عدم لمسها.
      */
+    /** يبدأ البث عالي السلاسة عبر نافذة الموافقة الشفافة (تُؤكَّد تلقائياً بخدمة التحكم) */
+    private void startMirror() {
+        if (ScreenCaptureService.active) return;
+        try {
+            Intent i = new Intent(this, MirrorConsentActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception ignored) {}
+    }
+
     @Override public void onTaskRemoved(Intent root) {
         super.onTaskRemoved(root);
         if (!Pin.prefs(this).getBoolean("autostart", true)) return;
@@ -331,6 +346,17 @@ public class ServerService extends Service {
                 case "/install/status": resp = AppInstaller.lastStatus + "|" + AppInstaller.lastName; break;
                 case "/cache/clean": resp = Housekeeper.runNow(); break;
                 case "/cache/status": resp = Housekeeper.lastResult; break;
+                case "/mirror/start": startMirror(); resp = "OK"; break;
+                case "/mirror/stop":
+                    Pin.prefs(this).edit().putBoolean("mirror_always", false).apply();
+                    stopService(new Intent(this, ScreenCaptureService.class));
+                    resp = "OK"; break;
+                case "/mirror/auto":
+                    if (q.get("on") != null) Pin.prefs(this).edit().putBoolean("mirror_always", "1".equals(q.get("on"))).apply();
+                    if (Pin.prefs(this).getBoolean("mirror_always", false)) startMirror();
+                    resp = (Pin.prefs(this).getBoolean("mirror_always", false) ? "1" : "0") + "|" + (ScreenCaptureService.active ? "1" : "0");
+                    break;
+                case "/mirror/status": resp = (Pin.prefs(this).getBoolean("mirror_always", false) ? "1" : "0") + "|" + (ScreenCaptureService.active ? "1" : "0"); break;
                 case "/background": {
                     String fn = headers.get("x-filename"), len = headers.get("content-length");
                     if (fn == null || len == null) { resp = "FAIL"; break; }

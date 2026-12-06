@@ -39,15 +39,17 @@ final class AccGuard {
     static void start(Context c) {
         app = c.getApplicationContext();
         main.removeCallbacks(tick);
+        // حل جذري: نفرض تفعيل الخدمة فوراً عند كل بدء/إقلاع إن كانت لدينا الصلاحية، دون انتظار أن
+        // نكتشف أنها مطفأة. إن لم تكن الصلاحية ممنوحة بعد، لا ضرر - نكتفي بالمراقبة الدورية.
+        main.postDelayed(() -> { if (TvAccessibilityService.instance == null) heal(app); }, 2_500);
         main.postDelayed(tick, EVERY_MS);
     }
 
     static void check() {
         if (TvAccessibilityService.instance != null) { missed = 0; return; }
-        // فحصة واحدة قد تقع أثناء الإقلاع، لذلك ننتظر فحصتين متتاليتين قبل التدخل
-        if (++missed < 2) return;
+        // الخدمة مطفأة: نعيد فرضها فوراً في كل فحص (بلا انتظار عدة فحوص)، فتعود خلال ثوانٍ دائماً
+        missed++;
         heal(app);
-        missed = 0;
     }
 
     /** يعيد كتابة القائمة بحيث يلتقط Android التغيير ويربط خدمتنا. */

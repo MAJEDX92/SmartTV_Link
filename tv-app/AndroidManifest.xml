@@ -18,8 +18,10 @@
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
-    <!-- لرؤية التطبيقات المثبتة (قائمة التطبيقات في الجوال) -->
+    <!-- لرؤية التطبيقات المثبتة القابلة للتشغيل (مجلد التطبيقات + قائمة التطبيقات في الجوال) -->
     <queries>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LEANBACK_LAUNCHER" /></intent>
         <intent><action android:name="android.intent.action.MAIN" /></intent>
     </queries>
 
@@ -42,6 +44,8 @@
             android:taskAffinity=":cast" android:noHistory="true" />
         <activity android:name=".PlayerActivity" android:screenOrientation="landscape" android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation" />
+        <activity android:name=".MirrorConsentActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true" android:launchMode="singleTop" android:taskAffinity=":mirror" />
         <service android:name=".ScreenCaptureService" android:exported="false" android:foregroundServiceType="mediaProjection" />
         <service android:name=".ServerService" android:exported="false" android:foregroundServiceType="dataSync" />
         <service android:name=".TvAccessibilityService" android:exported="true" android:label="TV_M92"

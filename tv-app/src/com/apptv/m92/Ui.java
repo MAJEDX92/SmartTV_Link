@@ -18,6 +18,14 @@ public final class Ui {
         a.findViewById(R.id.btnBack).setOnClickListener(v -> a.finish());
     }
 
+    /** زر إجراء في رأس الشاشة (مثل "إضافة ملف") */
+    public static void action(Activity a, int icon, View.OnClickListener l) {
+        android.widget.ImageButton b = a.findViewById(R.id.btnAction);
+        b.setImageResource(icon);
+        b.setVisibility(View.VISIBLE);
+        b.setOnClickListener(l);
+    }
+
     public static void subtitle(Activity a, String sub) {
         TextView s = a.findViewById(R.id.subtitleText);
         s.setText(sub == null ? "" : sub);
