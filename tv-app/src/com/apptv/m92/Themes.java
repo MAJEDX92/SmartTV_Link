@@ -25,6 +25,10 @@ public final class Themes {
     public static final String[] FRAME_NAMES = {"بدون", "ذهبي", "أخضر", "فضي", "أزرق", "وردي"};
     public static final int[] FRAME_COLORS = {0xFFA1A1AA, 0xFFD4AF37, 0xFF22C55E, 0xFFD4D4D8, 0xFF3B82F6, 0xFFF472B6};
 
+    /** قوالب شكل البطاقة نفسه (الزوايا وسماكة الحدّ) - مستقلة عن ألوان الثيم */
+    public static final int[] CARD_STYLES = {0, R.style.CardStyle_Sharp, R.style.CardStyle_Round};
+    public static final String[] CARD_NAMES = {"كلاسيكي زجاجي", "حاد عصري", "ناعم دائري"};
+
     public static int index(Context c) {
         int i = Pin.prefs(c).getInt("theme2", 1); // الافتراضي: زجاجي رمادي
         return i >= 0 && i < IDS.length ? i : 1;
@@ -35,12 +39,18 @@ public final class Themes {
         return i >= 0 && i < FRAMES.length ? i : 0;
     }
 
+    public static int cardStyle(Context c) {
+        int i = Pin.prefs(c).getInt("cardstyle", 0);
+        return i >= 0 && i < CARD_STYLES.length ? i : 0;
+    }
+
     public static int res(Context c) { return IDS[index(c)]; }
 
-    /** يطبّق الثيم ثم لون الإطار على سياق */
+    /** يطبّق الثيم ثم لون الإطار ثم قالب شكل البطاقة على سياق */
     public static void apply(Context c, android.content.res.Resources.Theme t) {
         t.applyStyle(res(c), true);
         if (frame(c) > 0) t.applyStyle(FRAMES[frame(c)], true);
+        if (cardStyle(c) > 0) t.applyStyle(CARD_STYLES[cardStyle(c)], true);
     }
 
     public static void set(Context c, int i) {
@@ -51,6 +61,10 @@ public final class Themes {
         if (i >= 0 && i < FRAMES.length) Pin.prefs(c).edit().putInt("frame", i).apply();
     }
 
+    public static void setCardStyle(Context c, int i) {
+        if (i >= 0 && i < CARD_STYLES.length) Pin.prefs(c).edit().putInt("cardstyle", i).apply();
+    }
+
     /** بصمة الثيم الحالي لإعادة الرسم عند التغيير */
-    public static int stamp(Context c) { return index(c) * 10 + frame(c); }
+    public static int stamp(Context c) { return index(c) * 100 + frame(c) * 10 + cardStyle(c); }
 }

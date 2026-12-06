@@ -37,6 +37,7 @@ public class MainActivity extends BaseActivity {
         findViewById(R.id.btnSettings).setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         findViewById(R.id.libReceived).setOnClickListener(v ->
             startActivity(new Intent(this, LibraryActivity.class).putExtra("mode", LibraryActivity.RECEIVED)));
+        UiFx.focusScale(findViewById(R.id.libReceived));
         lib(R.id.libVideos, Media.VIDEOS);
         lib(R.id.libPictures, Media.PICTURES);
         lib(R.id.libMusic, Media.MUSIC);
@@ -63,7 +64,9 @@ public class MainActivity extends BaseActivity {
     }
 
     private void lib(int id, final String cat) {
-        findViewById(id).setOnClickListener(v -> startActivity(new Intent(this, LibraryActivity.class).putExtra("mode", cat)));
+        View v = findViewById(id);
+        v.setOnClickListener(x -> startActivity(new Intent(this, LibraryActivity.class).putExtra("mode", cat)));
+        UiFx.focusScale(v);
     }
 
     static void startServer(android.content.Context c) {
@@ -71,8 +74,19 @@ public class MainActivity extends BaseActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) c.startForegroundService(si); else c.startService(si);
     }
 
-    @Override protected void onResume() { super.onResume(); visible = true; loop.run(); }
-    @Override protected void onPause() { super.onPause(); visible = false; handler.removeCallbacks(loop); }
+    @Override protected void onResume() {
+        super.onResume();
+        visible = true;
+        loop.run();
+        ((AnimatedBg) findViewById(R.id.animBg)).start();
+    }
+
+    @Override protected void onPause() {
+        super.onPause();
+        visible = false;
+        handler.removeCallbacks(loop);
+        ((AnimatedBg) findViewById(R.id.animBg)).stop();
+    }
 
     private final Runnable loop = new Runnable() { public void run() {
         if (!visible) return;

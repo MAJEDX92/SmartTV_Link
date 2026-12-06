@@ -23,6 +23,7 @@
         <item name="tIcon">#FFFFFF</item>
         <item name="tOnAccent">#FFFFFF</item>
         <item name="tChip">#22FFFFFF</item>
+        <item name="tTileBg">@drawable/bg_glass_btn</item>
     </style>
 
     <style name="AppTheme.GlassBlack" parent="AppTheme">
@@ -147,6 +148,10 @@
     <style name="FrameBlue" parent=""><item name="tStroke">#3B82F6</item></style>
     <style name="FramePink" parent=""><item name="tStroke">#F472B6</item></style>
 
+    <!-- قوالب البطاقات: شكل البطاقة نفسه (الزوايا وسماكة الحدّ)، مستقل عن لون الثيم -->
+    <style name="CardStyle.Sharp" parent=""><item name="tTileBg">@drawable/bg_tile_sharp</item></style>
+    <style name="CardStyle.Round" parent=""><item name="tTileBg">@drawable/bg_tile_round</item></style>
+
     <style name="Glass" />
     <style name="Glass.Card">
         <item name="android:layout_width">match_parent</item>
@@ -195,7 +200,7 @@
         <item name="android:gravity">center</item>
         <item name="android:paddingTop">14dp</item>
         <item name="android:paddingBottom">12dp</item>
-        <item name="android:background">@drawable/bg_glass_btn</item>
+        <item name="android:background">?attr/tTileBg</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
     </style>

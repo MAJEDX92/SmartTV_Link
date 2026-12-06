@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- قالب "ناعم دائري": زوايا كاملة الاستدارة وحدّ رفيع جداً، تدرّج لوني أكثر نعومة -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true"><shape><gradient android:angle="315" android:startColor="?attr/tChip" android:endColor="?attr/tGlassA"/><stroke android:width="1dp" android:color="?attr/tFocus"/><corners android:radius="32dp"/></shape></item>
+    <item android:state_focused="true"><shape><gradient android:angle="315" android:startColor="?attr/tGlassA" android:endColor="?attr/tChip"/><stroke android:width="2dp" android:color="?attr/tFocus"/><corners android:radius="32dp"/></shape></item>
+    <item><shape><gradient android:angle="315" android:startColor="?attr/tGlassA" android:endColor="?attr/tGlassB"/><stroke android:width="0.7dp" android:color="?attr/tStroke"/><corners android:radius="32dp"/></shape></item>
+</selector>

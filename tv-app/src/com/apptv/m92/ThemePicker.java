@@ -111,8 +111,57 @@ final class ThemePicker {
             row.addView(chip, lp);
         }
 
+        root.addView(heading(a, "قالب البطاقات", title, d));
+        row = null;
+        int curCard = Themes.cardStyle(a);
+        for (int i = 0; i < Themes.CARD_STYLES.length; i++) {
+            if (i % 3 == 0) { row = new LinearLayout(a); row.setOrientation(LinearLayout.HORIZONTAL); root.addView(row); }
+            final int idx = i;
+            boolean sel = i == curCard;
+            LinearLayout chip = new LinearLayout(a);
+            chip.setGravity(Gravity.CENTER);
+            chip.setFocusable(true);
+            chip.setClickable(true);
+            int fill = sel ? ((accent & 0x00FFFFFF) | 0x40000000) : glass;
+            chip.setBackground(states(sel ? accent : stroke, fill, accent, sel ? 2f : 1.3f, i == 2 ? 28 : i == 1 ? 8 : 18, d));
+            TextView label = new TextView(a);
+            label.setText(Themes.CARD_NAMES[i]);
+            label.setTextColor(sel ? accent : text);
+            label.setTextSize(13);
+            chip.addView(label);
+            chip.setOnClickListener(v -> { Themes.setCardStyle(a, idx); onChange.changed(Themes.index(a), Themes.frame(a)); });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, (int) (48 * d), 1f);
+            lp.setMargins((int) (5 * d), (int) (5 * d), (int) (5 * d), (int) (5 * d));
+            row.addView(chip, lp);
+        }
+
+        root.addView(heading(a, "الخلفية المتحركة", title, d));
+        row = null;
+        int curAnim = AnimBg.mode(a);
+        for (int i = 0; i < AnimBg.NAMES.length; i++) {
+            if (i % 3 == 0) { row = new LinearLayout(a); row.setOrientation(LinearLayout.HORIZONTAL); root.addView(row); }
+            final int idx = i;
+            boolean sel = i == curAnim;
+            LinearLayout chip = new LinearLayout(a);
+            chip.setGravity(Gravity.CENTER);
+            chip.setFocusable(true);
+            chip.setClickable(true);
+            int fill = sel ? ((accent & 0x00FFFFFF) | 0x40000000) : glass;
+            chip.setBackground(states(sel ? accent : stroke, fill, accent, sel ? 2f : 1.3f, 50, d));
+            TextView label = new TextView(a);
+            label.setText(AnimBg.NAMES[i]);
+            label.setTextColor(sel ? accent : text);
+            label.setTextSize(13);
+            chip.addView(label);
+            chip.setOnClickListener(v -> AnimBg.set(a, idx));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, (int) (46 * d), 1f);
+            lp.setMargins((int) (5 * d), (int) (5 * d), (int) (5 * d), (int) (5 * d));
+            row.addView(chip, lp);
+        }
+
         TextView now = new TextView(a);
-        now.setText("الثيم الحالي: " + Themes.NAMES[cur] + (curFrame > 0 ? " · إطار " + Themes.FRAME_NAMES[curFrame] : ""));
+        now.setText("الثيم الحالي: " + Themes.NAMES[cur] + (curFrame > 0 ? " · إطار " + Themes.FRAME_NAMES[curFrame] : "")
+            + " · " + Themes.CARD_NAMES[curCard] + " · خلفية: " + AnimBg.NAMES[curAnim]);
         now.setTextColor(text2);
         now.setTextSize(13);
         now.setPadding((int) (6 * d), (int) (12 * d), (int) (6 * d), (int) (4 * d));
