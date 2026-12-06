@@ -32,6 +32,14 @@ public final class Ui {
         b.setOnClickListener(l);
     }
 
+    /** زر ثانٍ إضافي في الرأس (بجانب الأول)، مثل إرسال تطبيق للتلفاز */
+    public static void action2(Activity a, int icon, View.OnClickListener l) {
+        ImageButton b = a.findViewById(R.id.btnAction2);
+        b.setImageResource(icon);
+        b.setVisibility(View.VISIBLE);
+        b.setOnClickListener(l);
+    }
+
     public static View row(Activity a, LinearLayout parent, int icon, String title, String sub, String badge) {
         View v = a.getLayoutInflater().inflate(R.layout.item_row, parent, false);
         ((ImageView) v.findViewById(R.id.rowIcon)).setImageResource(icon);

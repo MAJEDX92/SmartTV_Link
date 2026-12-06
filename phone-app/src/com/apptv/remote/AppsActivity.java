@@ -2,6 +2,7 @@ package com.apptv.remote;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
@@ -18,6 +19,7 @@ import java.util.concurrent.Executors;
 
 /** تطبيقات التلفاز في شبكة أيقونات: اضغط لفتح التطبيق، واضغط مطوّلاً لحذفه. */
 public class AppsActivity extends BaseActivity {
+    private static final int REQ_APK = 92;
     private LinearLayout list;
     private GridLayout grid;
     private final ExecutorService icons = Executors.newFixedThreadPool(4);
@@ -27,8 +29,27 @@ public class AppsActivity extends BaseActivity {
         setContentView(R.layout.activity_list);
         Ui.header(this, "تطبيقات التلفاز", "جاري التحميل...");
         Ui.action(this, R.drawable.ic_refresh, v -> load());
+        Ui.action2(this, R.drawable.ic_send, v -> pickApk());
         list = findViewById(R.id.listContainer);
         load();
+    }
+
+    private void pickApk() {
+        Intent i = new Intent(Intent.ACTION_GET_CONTENT).setType("application/vnd.android.package-archive");
+        try {
+            startActivityForResult(Intent.createChooser(i, "اختر تطبيق (APK) لإرساله للتلفاز"), REQ_APK);
+        } catch (Exception e) {
+            Net.toast(this, "لا يوجد تطبيق لاختيار الملفات");
+        }
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == REQ_APK && res == RESULT_OK && data != null && data.getData() != null) {
+            Uploader.upload(this, data.getData());
+            Net.toast(this, "سيتم تثبيته تلقائياً على التلفاز فور وصوله");
+            new android.os.Handler(getMainLooper()).postDelayed(this::load, 18_000);
+        }
     }
 
     @Override protected void onDestroy() { super.onDestroy(); icons.shutdownNow(); }
