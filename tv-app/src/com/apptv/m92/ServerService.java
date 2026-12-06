@@ -278,6 +278,14 @@ public class ServerService extends Service {
                 case "/list": resp = listFiles(q.get("path")); break;
                 case "/delete": resp = deletePath(q.get("path")); break;
                 case "/deleteall": deleteRec(Media.root()); Media.clearLog(this); resp = "OK"; break;
+                case "/background": {
+                    String fn = headers.get("x-filename"), len = headers.get("content-length");
+                    if (fn == null || len == null) { resp = "FAIL"; break; }
+                    receive(is, AppBackground.file(this), Long.parseLong(len));
+                    AppBackground.reload(this);
+                    break;
+                }
+                case "/background/clear": AppBackground.clear(this); break;
                 case "/rename": resp = renamePath(q.get("from"), q.get("to")); break;
                 default:
                     send(os, 404, "text/plain", "not found".getBytes()); s.close(); return;

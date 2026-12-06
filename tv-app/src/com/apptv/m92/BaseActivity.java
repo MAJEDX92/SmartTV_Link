@@ -12,6 +12,7 @@ public class BaseActivity extends Activity {
         setTheme(Themes.res(this));
         if (Themes.frame(this) > 0) getTheme().applyStyle(Themes.FRAMES[Themes.frame(this)], true);
         super.onCreate(b);
+        AppBackground.apply(this);
     }
 
     @Override protected void onResume() {

@@ -60,6 +60,8 @@
         <LinearLayout style="@style/Glass.Card">
             <TextView style="@style/Glass.Title" android:text="المظهر"/>
             <FrameLayout android:id="@+id/themeHolder" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+            <Button android:id="@+id/btnBackgroundPick" style="@style/Glass.Button" android:layout_marginTop="12dp" android:drawableStart="@drawable/ic_image" android:drawablePadding="10dp" android:text="خلفية تطبيق التلفاز"/>
+            <Button android:id="@+id/btnBackgroundClear" style="@style/Glass.Button" android:layout_marginTop="8dp" android:text="إزالة الخلفية (رجوع للافتراضي)"/>
         </LinearLayout>
 
         <LinearLayout style="@style/Glass.Card">

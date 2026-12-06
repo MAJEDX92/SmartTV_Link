@@ -13,12 +13,15 @@ import java.net.HttpURLConnection;
 public final class Uploader {
     private Uploader() {}
 
-    public static void upload(final Context ctx, final Uri uri) { send(ctx, uri, false); }
+    public static void upload(final Context ctx, final Uri uri) { send(ctx, uri, "upload", false); }
 
     /** عرض صورة/فيديو على التلفاز مؤقتاً (لا يُحفظ في مكتبة التلفاز) */
-    public static void cast(final Context ctx, final Uri uri) { send(ctx, uri, true); }
+    public static void cast(final Context ctx, final Uri uri) { send(ctx, uri, "cast/media", true); }
 
-    private static void send(final Context ctx, final Uri uri, final boolean cast) {
+    /** صورة خلفية ثابتة خلف واجهة تطبيق التلفاز (تُستبدل الخلفية السابقة إن وُجدت) */
+    public static void background(final Context ctx, final Uri uri) { send(ctx, uri, "background", false); }
+
+    private static void send(final Context ctx, final Uri uri, final String path, final boolean cast) {
         final Context app = ctx.getApplicationContext();
         if (!Net.configured(app)) { Net.toast(app, "احفظ IP التلفاز في Remote M92 أولاً"); return; }
         final String[] info = info(app, uri);
@@ -26,7 +29,7 @@ public final class Uploader {
         new Thread(() -> {
             HttpURLConnection c = null;
             try {
-                c = Net.open(app, Net.base(app) + (cast ? "cast/media" : "upload"));
+                c = Net.open(app, Net.base(app) + path);
                 c.setRequestMethod("POST");
                 c.setDoOutput(true);
                 c.setReadTimeout(60000);
@@ -39,7 +42,8 @@ public final class Uploader {
                 while ((r = is.read(buf)) != -1) os.write(buf, 0, r);
                 os.close(); is.close();
                 int code = c.getResponseCode();
-                Net.toast(app, code == 200 ? (cast ? "يُعرض الآن على التلفاز" : "✓ وصل " + info[0]) : code == 401 ? "رمز الاقتران غير صحيح" : code == 403 ? "بانتظار موافقتك على التلفاز" : "فشل الإرسال (" + code + ")");
+                Net.toast(app, code == 200 ? (cast ? "يُعرض الآن على التلفاز" : path.equals("background") ? "تم تغيير خلفية التطبيق" : "✓ وصل " + info[0])
+                    : code == 401 ? "رمز الاقتران غير صحيح" : code == 403 ? "بانتظار موافقتك على التلفاز" : "فشل الإرسال (" + code + ")");
             } catch (Exception e) {
                 Net.toast(app, "تعذر إرسال " + info[0]);
             } finally {

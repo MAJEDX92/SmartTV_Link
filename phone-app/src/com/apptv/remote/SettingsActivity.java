@@ -2,7 +2,9 @@ package com.apptv.remote;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
@@ -15,6 +17,7 @@ import java.util.Map;
 /** كل ما يخص الريموت: الاتصال، التحكم، الحافظة. */
 public class SettingsActivity extends BaseActivity {
     private static final int[] DAYS = {1, 2, 7, 30};
+    private static final int REQ_BACKGROUND = 91;
     private SharedPreferences prefs;
     private EditText ipInput;
 
@@ -108,6 +111,15 @@ public class SettingsActivity extends BaseActivity {
                 else Net.toast(this, err != null ? err : "لديك أحدث إصدار ✓");
             });
         });
+        findViewById(R.id.btnBackgroundPick).setOnClickListener(v -> {
+            if (!Net.configured(this)) { Net.toast(this, "اتصل بالتلفاز أولاً"); return; }
+            Intent i = new Intent(Intent.ACTION_GET_CONTENT).setType("image/*");
+            startActivityForResult(Intent.createChooser(i, "اختر صورة"), REQ_BACKGROUND);
+        });
+        findViewById(R.id.btnBackgroundClear).setOnClickListener(v -> {
+            if (!Net.configured(this)) { Net.toast(this, "اتصل بالتلفاز أولاً"); return; }
+            Net.get(this, Net.base(this) + "background/clear", body -> Net.toast(this, "تمت إزالة الخلفية"));
+        });
         findViewById(R.id.btnDeleteAllFiles).setOnClickListener(v -> {
             if (!Net.configured(this)) { Net.toast(this, "اتصل بالتلفاز أولاً"); return; }
             new AlertDialog.Builder(this).setMessage("حذف كل الملفات (فيديو وصور وموسيقى ومستندات) من التلفاز نهائياً؟")
@@ -171,5 +183,14 @@ public class SettingsActivity extends BaseActivity {
         Switch s = findViewById(id);
         s.setChecked(prefs.getBoolean(key, def));
         s.setOnCheckedChangeListener((v, on) -> prefs.edit().putBoolean(key, on).apply());
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == REQ_BACKGROUND && res == RESULT_OK && data != null && data.getData() != null) {
+            Uri uri = data.getData();
+            try { getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception ignored) {}
+            Uploader.background(this, uri);
+        }
     }
 }
