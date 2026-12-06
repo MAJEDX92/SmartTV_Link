@@ -80,12 +80,6 @@ public class MainActivity extends BaseActivity {
     }};
 
     private void refresh() {
-        ((TextView) findViewById(R.id.ipText)).setText(getIp());
-        String ts = getTailscaleIp();
-        TextView rt = findViewById(R.id.remoteText);
-        rt.setVisibility(ts != null ? View.VISIBLE : View.GONE);
-        if (ts != null) rt.setText("من خارج المنزل: " + ts);
-        ((TextView) findViewById(R.id.pinText)).setText(Pin.get(this));
         chip(R.id.chipServer, ServerService.running, "الخادم يعمل", "الخادم متوقف");
         chip(R.id.chipAccess, TvAccessibilityService.instance != null, "التحكم مفعّل", "التحكم غير مفعّل");
         chip(R.id.chipMirror, ScreenCaptureService.active || TvAccessibilityService.canCapture(), "البث جاهز", "البث غير جاهز");

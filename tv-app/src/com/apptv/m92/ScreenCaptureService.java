@@ -65,7 +65,7 @@ public class ScreenCaptureService extends Service {
                 stopSelf();
             }
         }, null);
-        imageReader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2);
+        imageReader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 3);
         display = projection.createVirtualDisplay("TV_Mirror", w, h, dpi,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, imageReader.getSurface(), null, null);
         imageReader.setOnImageAvailableListener(new ImageReader.OnImageAvailableListener() {
@@ -77,7 +77,7 @@ public class ScreenCaptureService extends Service {
                     img = reader.acquireLatestImage();
                     if (img == null) return;
                     long now = System.currentTimeMillis();
-                    if (now - last < 200) return; // حد أقصى 5 صور في الثانية
+                    if (now - last < 80) return; // حتى 12 صورة في الثانية
                     last = now;
                     latestFrame = toJpeg(img);
                 } catch (Exception e) {
@@ -98,7 +98,7 @@ public class ScreenCaptureService extends Service {
         full.copyPixelsFromBuffer(buf);
         Bitmap bmp = rowPadding == 0 ? full : Bitmap.createBitmap(full, 0, 0, w, h);
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        bmp.compress(Bitmap.CompressFormat.JPEG, 50, baos);
+        bmp.compress(Bitmap.CompressFormat.JPEG, 42, baos);
         if (bmp != full) bmp.recycle();
         full.recycle();
         return baos.toByteArray();
