@@ -51,6 +51,7 @@ public class ServerService extends Service {
         else startForeground(1, n);
         running = true;
         main.post(updateLoop);
+        AccGuard.start(this);
         Relay.start(this);
         new Thread(() -> {
             try {

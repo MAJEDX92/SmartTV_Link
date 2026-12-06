@@ -214,10 +214,34 @@ public class TvAccessibilityService extends AccessibilityService {
 
     public void clickMouse() {
         if (lp == null) return;
-        android.graphics.Path p = new android.graphics.Path();
         float tip = 28 * getResources().getDisplayMetrics().density / 24f; // رأس السهم عند (5,2)
-        p.moveTo(lp.x + 5 * tip, lp.y + 2 * tip);
+        int x = (int) (lp.x + 5 * tip), y = (int) (lp.y + 2 * tip);
+        // أولاً: العنصر القابل للنقر تحت المؤشر، وهذا يفتح التطبيقات على الواجهات التي لا تستجيب للّمس
+        if (clickNodeAt(x, y)) return;
+        // احتياطياً: لمسة فعلية على الشاشة
+        android.graphics.Path p = new android.graphics.Path();
+        p.moveTo(x, y);
         gesture(p, 50);
+    }
+
+    private boolean clickNodeAt(int x, int y) {
+        AccessibilityNodeInfo root = getRootInActiveWindow();
+        if (root == null) return false;
+        AccessibilityNodeInfo target = findClickable(root, x, y);
+        return target != null && target.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+    }
+
+    /** أعمق عنصر قابل للنقر يحتوي النقطة. */
+    private AccessibilityNodeInfo findClickable(AccessibilityNodeInfo n, int x, int y) {
+        if (n == null) return null;
+        android.graphics.Rect r = new android.graphics.Rect();
+        n.getBoundsInScreen(r);
+        if (!r.contains(x, y)) return null;
+        for (int i = n.getChildCount() - 1; i >= 0; i--) {
+            AccessibilityNodeInfo f = findClickable(n.getChild(i), x, y);
+            if (f != null) return f;
+        }
+        return n.isClickable() ? n : null;
     }
 
     public void scroll(int amount) {
