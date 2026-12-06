@@ -33,6 +33,7 @@ public class MainActivity extends BaseActivity {
             }
         }
         if (!ServerService.running) startServer(this);
+        requestIgnoreBatteryOptimizations();
 
         findViewById(R.id.btnSettings).setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         findViewById(R.id.libReceived).setOnClickListener(v ->
@@ -67,6 +68,19 @@ public class MainActivity extends BaseActivity {
         View v = findViewById(id);
         v.setOnClickListener(x -> startActivity(new Intent(this, LibraryActivity.class).putExtra("mode", cat)));
         UiFx.focusScale(v);
+    }
+
+    /**
+     * بعض أنظمة تشغيل أجهزة التلفاز تطفئ الخدمات الأمامية بعد فترة لتوفير الطاقة، فيتوقف الخادم
+     * وخدمة التحكم دون سبب واضح للمستخدم. استثناء التطبيق من إدارة البطارية يمنع ذلك.
+     */
+    private void requestIgnoreBatteryOptimizations() {
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            if (pm != null && !pm.isIgnoringBatteryOptimizations(getPackageName())) {
+                startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
+            }
+        } catch (Exception ignored) {}
     }
 
     static void startServer(android.content.Context c) {

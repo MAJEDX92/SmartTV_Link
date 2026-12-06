@@ -72,6 +72,19 @@ public class ServerService extends Service {
     @Override public int onStartCommand(Intent i, int f, int id) { return START_STICKY; }
 
     /**
+     * بعض أنظمة تشغيل أجهزة التلفاز (غير Google TV الرسمي) تقتل الخدمات عند إزالة التطبيق من
+     * قائمة المهام الأخيرة حتى وهي خدمة أمامية (foreground). هذا يعيد تشغيلها فوراً في تلك الحالة،
+     * فلا تعتمد "عرض الشاشة" والتحكم على بقاء أحد فاتحاً لقائمة المهام أو عدم لمسها.
+     */
+    @Override public void onTaskRemoved(Intent root) {
+        super.onTaskRemoved(root);
+        if (!Pin.prefs(this).getBoolean("autostart", true)) return;
+        Intent restart = new Intent(getApplicationContext(), ServerService.class);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) getApplicationContext().startForegroundService(restart);
+        else getApplicationContext().startService(restart);
+    }
+
+    /**
      * يعيد فتح منفذ الخادم فقط (من الجوال، عبر /server/restart)، بلا إيقاف التطبيق أو خدمة التحكم.
      * الطلب الحالي نفسه يُرسل رده بنجاح لأنه على اتصال منفصل عن منفذ الاستماع الذي يُستبدل هنا.
      */
