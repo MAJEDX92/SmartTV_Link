@@ -56,20 +56,24 @@ public class SettingsActivity extends BaseActivity {
             if (i == null) i = getPackageManager().getLaunchIntentForPackage("com.tailscale.ipn");
             if (i != null) startActivity(i); else toast("ثبّت Tailscale من متجر Google Play على التلفاز");
         });
-        row(R.drawable.ic_refresh, "رمز الاقتران", "اضغط لإنشاء رمز جديد (سيُطلب من الجوال إدخاله)", Pin.get(this), v ->
-            confirm("إنشاء رمز اقتران جديد؟ ستحتاج لإدخاله في الجوال مرة أخرى.", () -> { Pin.regenerate(this); build(); }));
-        row(R.drawable.ic_power, "الخادم", "يستقبل أوامر الريموت على المنفذ 8080", ServerService.running ? "يعمل" : "متوقف", v -> {
-            if (ServerService.running) stopService(new Intent(this, ServerService.class)); else MainActivity.startServer(this);
-            handler.postDelayed(this::build, 400);
-        });
+        // رمز الاقتران لا يُعرض هنا بعد اليوم: يُدار من تطبيق الجوال فقط. نعرضه مرة واحدة فقط عند عدم
+        // وجود أي جوال موثوق بعد (أول إعداد)، لأنه لا توجد وسيلة أخرى لمعرفته حينها.
+        if (Devices.list(this).isEmpty())
+            Ui.row(this, list, R.drawable.ic_refresh, "رمز الاقتران (أول إعداد فقط)",
+                "أدخله في Remote M92 الآن؛ سيختفي هذا السطر بعد موافقة أول جوال", Pin.get(this));
+        // ثابت من هذه الشاشة: لا يمكن إيقاف الخادم من هنا، فهو قناة التحكم الوحيدة؛ التحكم به (إعادة تشغيل
+        // المنفذ عند الحاجة) صار من إعدادات الريموت فقط.
+        Ui.row(this, list, R.drawable.ic_power, "الخادم", "يستقبل أوامر الريموت على المنفذ 8080 · يُدار من الجوال فقط",
+            ServerService.running ? "يعمل" : "متوقف");
 
         Ui.section(this, list, "الأجهزة");
-        toggle(R.drawable.ic_check, "طلب موافقة للأجهزة الجديدة", "كل جوال جديد يحتاج «سماح» على التلفاز قبل أن يتحكم", "approve_devices");
+        // طلب الموافقة وقائمة الأجهزة أصبحا للقراءة فقط هنا؛ التفعيل والإلغاء من إعدادات الريموت فقط.
+        Ui.row(this, list, R.drawable.ic_check, "طلب موافقة للأجهزة الجديدة", "يُدار من الجوال فقط",
+            Pin.prefs(this).getBoolean("approve_devices", true) ? "نعم" : "لا");
         java.util.List<String[]> devs = Devices.list(this);
         if (devs.isEmpty()) Ui.row(this, list, R.drawable.ic_mouse, "لا توجد أجهزة مسموحة بعد", "اتصل من Remote M92 ووافق على الطلب", null);
         for (final String[] dv : devs)
-            row(R.drawable.ic_mouse, dv[1], "مسموح · اضغط لإلغاء السماح", "✓", v ->
-                confirm("إلغاء سماح «" + dv[1] + "»؟ سيحتاج موافقة جديدة.", () -> { Devices.remove(this, dv[0]); build(); }));
+            Ui.row(this, list, R.drawable.ic_mouse, dv[1], "مسموح · إلغاء السماح من إعدادات الريموت فقط", "✓");
 
         Ui.section(this, list, "الصلاحيات");
         row(R.drawable.ic_mouse, "خدمة التحكم", "مطلوبة للأسهم والكتابة والماوس وعرض الشاشة", acc ? "مفعّلة ✓" : "غير مفعّلة", v -> {
@@ -100,11 +104,7 @@ public class SettingsActivity extends BaseActivity {
         });
 
         Ui.section(this, list, "الملفات");
-        Ui.row(this, list, R.drawable.ic_folder, "مجلد الحفظ", "كل ملف يُحفظ تلقائياً في مجلده حسب نوعه", "Download/TV_Inbox");
-        row(R.drawable.ic_inbox, "مسح سجل المستلمة", "يمسح القائمة فقط، الملفات تبقى في المكتبة", null, v ->
-            confirm("مسح سجل الملفات المستلمة؟", () -> { Media.clearLog(this); toast("تم المسح"); }));
-        row(R.drawable.ic_close, "حذف كل الملفات المستلمة", "يحذف الفيديو والصور والموسيقى والمستندات المستلمة", null, v ->
-            confirm("حذف كل الملفات من التلفاز نهائياً؟", () -> { deleteRec(Media.root()); Media.clearLog(this); toast("تم الحذف"); build(); }));
+        Ui.row(this, list, R.drawable.ic_folder, "مجلد الحفظ", "كل ملف يُحفظ تلقائياً في مجلده حسب نوعه · حذف الملفات من إعدادات الريموت فقط", "Download/TV_Inbox");
 
         Ui.section(this, list, "المظهر");
         list.addView(ThemePicker.build(this, (t, f) -> recreate()));

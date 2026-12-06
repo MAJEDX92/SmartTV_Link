@@ -41,6 +41,12 @@ public class SettingsActivity extends BaseActivity {
         });
         findViewById(R.id.btnScan).setOnClickListener(v -> Discovery.scan(this, (ip, name) -> { ipInput.setText(ip); hello(); }));
         findViewById(R.id.rowPin).setOnClickListener(v -> Net.askPin(this));
+        findViewById(R.id.rowShowPin).setOnClickListener(v -> {
+            if (!Net.configured(this)) { Net.toast(this, "اتصل بالتلفاز أولاً"); return; }
+            Net.get(this, Net.base(this) + "pin", pin -> new AlertDialog.Builder(this)
+                .setTitle("رمز الاقتران الحالي").setMessage(pin.trim())
+                .setPositiveButton("حسناً", null).show());
+        });
 
         // عبر الإنترنت: الربط يتم مرة واحدة من داخل المنزل
         final EditText relayInput = findViewById(R.id.relayInput);
@@ -120,6 +126,10 @@ public class SettingsActivity extends BaseActivity {
             if (!Net.configured(this)) { Net.toast(this, "اتصل بالتلفاز أولاً"); return; }
             Net.get(this, Net.base(this) + "background/clear", body -> Net.toast(this, "تمت إزالة الخلفية"));
         });
+        findViewById(R.id.btnServerRestart).setOnClickListener(v -> {
+            if (!Net.configured(this)) { Net.toast(this, "اتصل بالتلفاز أولاً"); return; }
+            Net.get(this, Net.base(this) + "server/restart", body -> Net.toast(this, "تمت إعادة تشغيل الخادم"));
+        });
         findViewById(R.id.btnDeleteAllFiles).setOnClickListener(v -> {
             if (!Net.configured(this)) { Net.toast(this, "اتصل بالتلفاز أولاً"); return; }
             new AlertDialog.Builder(this).setMessage("حذف كل الملفات (فيديو وصور وموسيقى ومستندات) من التلفاز نهائياً؟")
@@ -183,6 +193,59 @@ public class SettingsActivity extends BaseActivity {
         Switch s = findViewById(id);
         s.setChecked(prefs.getBoolean(key, def));
         s.setOnCheckedChangeListener((v, on) -> prefs.edit().putBoolean(key, on).apply());
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (Net.configured(this)) { loadApprove(); loadDevices(); }
+    }
+
+    private void loadApprove() {
+        final Switch s = findViewById(R.id.swApprove);
+        s.setOnCheckedChangeListener(null);
+        Net.get(this, Net.base(this) + "approve/get", body -> {
+            s.setChecked("1".equals(body.trim()));
+            s.setOnCheckedChangeListener((v, on) -> Net.get(this, Net.base(this) + "approve/set?on=" + (on ? 1 : 0), r -> {}));
+        });
+    }
+
+    private void loadDevices() {
+        Net.get(this, Net.base(this) + "devices", body -> {
+            android.widget.LinearLayout box = findViewById(R.id.devicesList);
+            box.removeAllViews();
+            float d = getResources().getDisplayMetrics().density;
+            for (String line : body.split("\n")) {
+                int bar = line.indexOf('|');
+                if (bar <= 0) continue;
+                final String id = line.substring(0, bar), name = line.substring(bar + 1);
+                android.widget.LinearLayout row = new android.widget.LinearLayout(this);
+                row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+                row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                row.setPadding(0, (int) (6 * d), 0, (int) (6 * d));
+                TextView t = new TextView(this);
+                t.setText(name);
+                t.setTextColor(0xFFE4E4E7);
+                t.setTextSize(14);
+                android.widget.LinearLayout.LayoutParams tlp = new android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                t.setLayoutParams(tlp);
+                row.addView(t);
+                Button b = new Button(this);
+                b.setText("إلغاء السماح");
+                b.setTextSize(12);
+                b.setOnClickListener(v -> new AlertDialog.Builder(this).setMessage("إلغاء سماح «" + name + "»؟")
+                    .setPositiveButton("إلغاء السماح", (dd, w) -> Net.get(this, Net.base(this) + "devices/remove?id=" + Net.q(id), r -> loadDevices()))
+                    .setNegativeButton("تراجع", null).show());
+                row.addView(b);
+                box.addView(row);
+            }
+            if (box.getChildCount() == 0) {
+                TextView t = new TextView(this);
+                t.setText("لا توجد أجهزة مسموحة بعد");
+                t.setTextColor(0xFF9CA3AF);
+                t.setTextSize(13);
+                box.addView(t);
+            }
+        });
     }
 
     @Override protected void onActivityResult(int req, int res, Intent data) {

@@ -70,6 +70,29 @@ public class ServerService extends Service {
 
     @Override public int onStartCommand(Intent i, int f, int id) { return START_STICKY; }
 
+    /**
+     * يعيد فتح منفذ الخادم فقط (من الجوال، عبر /server/restart)، بلا إيقاف التطبيق أو خدمة التحكم.
+     * الطلب الحالي نفسه يُرسل رده بنجاح لأنه على اتصال منفصل عن منفذ الاستماع الذي يُستبدل هنا.
+     */
+    private synchronized void restartListener() {
+        final ServerSocket old = server;
+        try { if (old != null) old.close(); } catch (Exception ignored) {}
+        new Thread(() -> {
+            try {
+                ServerSocket ns = new ServerSocket();
+                ns.setReuseAddress(true);
+                ns.bind(new InetSocketAddress(PORT));
+                server = ns;
+                while (running && server == ns) {
+                    final Socket s = ns.accept();
+                    new Thread(() -> handle(s)).start();
+                }
+            } catch (Exception e) {
+                if (running && server != old) Log.w(TAG, "listener bounced", e);
+            }
+        }).start();
+    }
+
     private final Runnable updateLoop = new Runnable() { public void run() {
         Updater.check(ServerService.this, (newer, err) -> {
             if (newer == null) return;
@@ -280,6 +303,17 @@ public class ServerService extends Service {
                 case "/list": resp = listFiles(q.get("path")); break;
                 case "/delete": resp = deletePath(q.get("path")); break;
                 case "/deleteall": deleteRec(Media.root()); Media.clearLog(this); resp = "OK"; break;
+                case "/pin": resp = Pin.get(this); break; // جوال موثوق أصلاً فقط يصل هذه الطريق (نفس بوابة PIN+الموافقة)
+                case "/devices": {
+                    StringBuilder b = new StringBuilder();
+                    for (String[] d : Devices.list(this)) b.append(d[0]).append('|').append(d[1]).append('\n');
+                    resp = b.toString();
+                    break;
+                }
+                case "/devices/remove": Devices.remove(this, q.get("id")); resp = "OK"; break;
+                case "/approve/set": Pin.prefs(this).edit().putBoolean("approve_devices", "1".equals(q.get("on"))).apply(); resp = "OK"; break;
+                case "/approve/get": resp = Devices.required(this) ? "1" : "0"; break;
+                case "/server/restart": restartListener(); resp = "OK"; break;
                 case "/background": {
                     String fn = headers.get("x-filename"), len = headers.get("content-length");
                     if (fn == null || len == null) { resp = "FAIL"; break; }
