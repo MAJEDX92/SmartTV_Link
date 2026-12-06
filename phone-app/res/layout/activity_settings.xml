@@ -79,6 +79,8 @@
         <LinearLayout style="@style/Glass.Card">
             <TextView style="@style/Glass.Title" android:text="الملفات"/>
             <Button android:id="@+id/btnDeleteAllFiles" style="@style/Glass.Button" android:drawableStart="@drawable/ic_close" android:drawablePadding="10dp" android:text="حذف كل الملفات من التلفاز"/>
+            <Button android:id="@+id/btnCleanNow" style="@style/Glass.Button" android:layout_marginTop="8dp" android:text="تنظيف الملفات المؤقتة الآن"/>
+            <TextView android:id="@+id/cleanStatusText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="?attr/tText2" android:textSize="12sp" android:text="تنظيف تلقائي يومي لذاكرة التخزين المؤقت والملفات الزائدة"/>
         </LinearLayout>
 
         <LinearLayout style="@style/Glass.Card">

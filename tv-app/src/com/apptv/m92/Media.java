@@ -111,4 +111,16 @@ public final class Media {
     public static int unseen(Context c) { return prefs(c).getInt("unseen", 0); }
     public static void markSeen(Context c) { prefs(c).edit().putInt("unseen", 0).apply(); }
     public static void clearLog(Context c) { prefs(c).edit().clear().apply(); }
+
+    /** يحذف من السجل أي مسار لم يعد موجوداً (مثلاً حُذف الملف يدوياً)، دون المساس بالملفات نفسها */
+    public static synchronized void compactReceivedLog(Context c) {
+        SharedPreferences p = prefs(c);
+        StringBuilder sb = new StringBuilder();
+        for (String line : p.getString("log", "").split("\n")) {
+            if (line.isEmpty() || !new File(line).exists()) continue;
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(line);
+        }
+        p.edit().putString("log", sb.toString()).apply();
+    }
 }

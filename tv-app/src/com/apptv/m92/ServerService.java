@@ -52,6 +52,7 @@ public class ServerService extends Service {
         running = true;
         main.post(updateLoop);
         AccGuard.start(this);
+        Housekeeper.start(this);
         Relay.start(this);
         new Thread(() -> {
             try {
@@ -315,6 +316,8 @@ public class ServerService extends Service {
                 case "/approve/get": resp = Devices.required(this) ? "1" : "0"; break;
                 case "/server/restart": restartListener(); resp = "OK"; break;
                 case "/install/status": resp = AppInstaller.lastStatus + "|" + AppInstaller.lastName; break;
+                case "/cache/clean": resp = Housekeeper.runNow(); break;
+                case "/cache/status": resp = Housekeeper.lastResult; break;
                 case "/background": {
                     String fn = headers.get("x-filename"), len = headers.get("content-length");
                     if (fn == null || len == null) { resp = "FAIL"; break; }

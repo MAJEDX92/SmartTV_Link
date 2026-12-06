@@ -137,6 +137,14 @@ public class SettingsActivity extends BaseActivity {
                     Net.toast(this, "OK".equals(body.trim()) ? "تم حذف كل الملفات" : "تعذر الحذف")))
                 .setNegativeButton("إلغاء", null).show();
         });
+        findViewById(R.id.btnCleanNow).setOnClickListener(v -> {
+            if (!Net.configured(this)) { Net.toast(this, "اتصل بالتلفاز أولاً"); return; }
+            Net.toast(this, "جاري التنظيف...");
+            Net.get(this, Net.base(this) + "cache/clean", body -> {
+                ((TextView) findViewById(R.id.cleanStatusText)).setText(body.trim().isEmpty() ? "تم التنظيف" : body.trim());
+                Net.toast(this, "تم التنظيف");
+            });
+        });
         findViewById(R.id.btnUpdateTv).setOnClickListener(v -> {
             if (!Net.configured(this)) { Net.toast(this, "اتصل بالتلفاز أولاً"); return; }
             Net.get(this, Net.base(this) + "update", body -> new AlertDialog.Builder(this)
@@ -197,7 +205,15 @@ public class SettingsActivity extends BaseActivity {
 
     @Override protected void onResume() {
         super.onResume();
-        if (Net.configured(this)) { loadApprove(); loadDevices(); }
+        if (Net.configured(this)) { loadApprove(); loadDevices(); loadCleanStatus(); }
+    }
+
+    private void loadCleanStatus() {
+        Net.get(this, Net.base(this) + "cache/status", body -> {
+            String t = body.trim();
+            ((TextView) findViewById(R.id.cleanStatusText)).setText(
+                t.isEmpty() ? "تنظيف تلقائي يومي لذاكرة التخزين المؤقت والملفات الزائدة" : t);
+        });
     }
 
     private void loadApprove() {
