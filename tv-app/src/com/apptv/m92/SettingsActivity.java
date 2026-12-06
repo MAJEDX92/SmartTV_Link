@@ -21,6 +21,7 @@ import java.io.File;
 /** كل ما يخص التلفاز: الاتصال، الصلاحيات، الإشعارات والبث، الملفات، وعام. */
 public class SettingsActivity extends BaseActivity {
     private static final int REQ_MIRROR = 7;
+    private static final int REQ_AUDIO_PERM = 8;
     private LinearLayout list;
     private SharedPreferences prefs;
     private final Handler handler = new Handler();
@@ -89,9 +90,13 @@ public class SettingsActivity extends BaseActivity {
         Ui.row(this, list, R.drawable.ic_screen, "عرض الشاشة بدون موافقة",
             "يبدأ تلقائياً عندما يفتحه الجوال المقترن (عبر خدمة التحكم)",
             TvAccessibilityService.canCapture() ? "جاهز ✓" : Build.VERSION.SDK_INT < 30 ? "غير مدعوم" : "فعّل خدمة التحكم");
-        row(R.drawable.ic_video, "بث عالي السلاسة", "حتى 5 صور/ثانية · يطلب موافقة التلفاز مرة واحدة", ScreenCaptureService.active ? "يعمل" : "متوقف", v -> {
+        row(R.drawable.ic_video, "بث عالي السلاسة + الصوت", "حتى 12 صورة/ثانية مع صوت التلفاز · يطلب موافقة التلفاز مرة واحدة", ScreenCaptureService.active ? "يعمل" : "متوقف", v -> {
             if (ScreenCaptureService.active) { stopService(new Intent(this, ScreenCaptureService.class)); handler.postDelayed(this::build, 400); }
-            else startActivityForResult(((MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE)).createScreenCaptureIntent(), REQ_MIRROR);
+            else {
+                if (Build.VERSION.SDK_INT >= 29 && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, REQ_AUDIO_PERM);
+                startActivityForResult(((MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE)).createScreenCaptureIntent(), REQ_MIRROR);
+            }
         });
 
         Ui.section(this, list, "الملفات");

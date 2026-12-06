@@ -145,6 +145,8 @@ public class ServerService extends Service {
                 }
             }
 
+            if (path.equals("/audio")) { streamAudio(os, s); return; }
+
             String resp = "OK";
             TvAccessibilityService acc = TvAccessibilityService.instance;
             switch (path) {
@@ -321,6 +323,35 @@ public class ServerService extends Service {
         acc.requestFrame();
         for (int i = 0; i < 25 && TvAccessibilityService.shotTime < asked - 300; i++) Thread.sleep(30);
         return TvAccessibilityService.shot;
+    }
+
+    /**
+     * بث صوت التلفاز الحي (PCM خام) على اتصال واحد مفتوح باستمرار، بلا طول محتوى معروف مسبقاً.
+     * يتوقف البث تلقائياً إذا أُغلق «بث عالي السلاسة» أو قطع الجوال الاتصال.
+     */
+    private void streamAudio(OutputStream os, Socket s) {
+        try {
+            if (!ScreenCaptureService.active || ScreenCaptureService.mic == null) {
+                send(os, 404, "text/plain", "NO_AUDIO".getBytes());
+                s.close();
+                return;
+            }
+            os.write(("HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\n"
+                + "X-Audio-Format: pcm_s16le," + ScreenCaptureService.AUDIO_RATE + ",2\r\nConnection: close\r\n\r\n").getBytes("UTF-8"));
+            os.flush();
+            byte[] buf = new byte[4096];
+            while (ScreenCaptureService.active) {
+                android.media.AudioRecord r = ScreenCaptureService.mic;
+                if (r == null) break;
+                int n = r.read(buf, 0, buf.length);
+                if (n <= 0) continue;
+                os.write(buf, 0, n);
+            }
+        } catch (Exception ignored) {
+            // الجوال قطع الاتصال أو توقف البث؛ لا شيء يُفعل
+        } finally {
+            try { s.close(); } catch (Exception ignored) {}
+        }
     }
 
     // ================= العرض على الشاشة =================

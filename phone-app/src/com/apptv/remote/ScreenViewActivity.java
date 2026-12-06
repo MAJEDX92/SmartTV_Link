@@ -3,9 +3,13 @@ package com.apptv.remote;
 import android.app.Activity;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.media.AudioFormat;
+import android.media.AudioManager;
+import android.media.AudioTrack;
 import android.os.Bundle;
 import android.widget.ImageView;
 
+import java.io.InputStream;
 import java.net.HttpURLConnection;
 
 /** يعرض شاشة التلفاز مع أزرار تنقل سريعة أسفلها. */
@@ -13,6 +17,8 @@ public class ScreenViewActivity extends BaseActivity {
     private ImageView img;
     private volatile Bitmap last;
     private volatile boolean running;
+    private volatile boolean audioRunning;
+    private volatile AudioTrack track;
     private Boolean shownFar;
 
     @Override protected void onCreate(Bundle b) {
@@ -52,9 +58,43 @@ public class ScreenViewActivity extends BaseActivity {
         super.onResume();
         running = true;
         new Thread(this::loop).start();
+        // الصوت فقط من داخل المنزل: حجمه الخام كبير على اتصال الإنترنت أو الريليه
+        if (!Net.isRemote(this) && !Net.viaRelay(this)) { audioRunning = true; new Thread(this::audioLoop).start(); }
     }
 
-    @Override protected void onPause() { super.onPause(); running = false; }
+    @Override protected void onPause() {
+        super.onPause();
+        running = false;
+        audioRunning = false;
+        AudioTrack t = track;
+        if (t != null) { try { t.stop(); t.release(); } catch (Exception ignored) {} track = null; }
+    }
+
+    /** يقرأ صوت التلفاز الخام (PCM) من /audio ويشغّله مباشرة؛ يعيد المحاولة إن لم يكن البث متاحاً بعد. */
+    private void audioLoop() {
+        int minBuf = AudioTrack.getMinBufferSize(44100, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT);
+        while (audioRunning) {
+            HttpURLConnection c = null;
+            try {
+                c = Net.open(this, Net.base(this) + "audio");
+                c.setReadTimeout(5000);
+                if (c.getResponseCode() != 200) { Thread.sleep(2000); continue; }
+                track = new AudioTrack(AudioManager.STREAM_MUSIC, 44100, AudioFormat.CHANNEL_OUT_STEREO,
+                    AudioFormat.ENCODING_PCM_16BIT, Math.max(minBuf, 8192) * 2, AudioTrack.MODE_STREAM);
+                track.play();
+                InputStream in = c.getInputStream();
+                byte[] buf = new byte[4096];
+                int n;
+                while (audioRunning && (n = in.read(buf)) > 0) track.write(buf, 0, n);
+            } catch (Exception ignored) {
+            } finally {
+                AudioTrack t = track; track = null;
+                if (t != null) { try { t.stop(); t.release(); } catch (Exception ignore) {} }
+                if (c != null) c.disconnect();
+            }
+            if (audioRunning) { try { Thread.sleep(1500); } catch (InterruptedException e) { return; } }
+        }
+    }
 
     private void loop() {
         boolean warned = false;

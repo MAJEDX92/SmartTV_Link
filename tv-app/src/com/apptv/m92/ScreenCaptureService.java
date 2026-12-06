@@ -6,10 +6,15 @@ import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.PixelFormat;
 import android.hardware.display.DisplayManager;
 import android.hardware.display.VirtualDisplay;
+import android.media.AudioAttributes;
+import android.media.AudioFormat;
+import android.media.AudioPlaybackCaptureConfiguration;
+import android.media.AudioRecord;
 import android.media.Image;
 import android.media.ImageReader;
 import android.media.projection.MediaProjection;
@@ -24,6 +29,9 @@ import java.nio.ByteBuffer;
 public class ScreenCaptureService extends Service {
     public static volatile byte[] latestFrame = null;
     public static volatile boolean active = false;
+    /** متاح لـ /audio في ServerService: يقرأ منه مباشرة عينات PCM خام (16-bit، 44100Hz، قناتان). */
+    public static volatile AudioRecord mic = null;
+    public static final int AUDIO_RATE = 44100;
     private MediaProjection projection;
     private VirtualDisplay display;
     private ImageReader imageReader;
@@ -41,7 +49,7 @@ public class ScreenCaptureService extends Service {
                 if (data != null) {
                     MediaProjectionManager mgr = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
                     projection = mgr.getMediaProjection(android.app.Activity.RESULT_OK, (Intent) data);
-                    if (projection != null) { startCapture(); active = true; }
+                    if (projection != null) { startCapture(); startAudio(); active = true; }
                 }
             }
         } catch (Exception e) { android.util.Log.e("TV_M92", "capture start failed", e); }
@@ -60,6 +68,7 @@ public class ScreenCaptureService extends Service {
             @Override public void onStop() {
                 if (display != null) display.release();
                 if (imageReader != null) imageReader.close();
+                stopAudio();
                 latestFrame = null;
                 active = false;
                 stopSelf();
@@ -88,6 +97,41 @@ public class ScreenCaptureService extends Service {
         }, null);
     }
 
+    /**
+     * يلتقط صوت تشغيل التلفاز (لا المايك) عبر نفس تصريح البث. يحتاج صلاحية RECORD_AUDIO وAndroid 10+،
+     * وبعض التطبيقات تمنع التقاط صوتها (محتوى محمي بحقوق DRM)، فلا يظهر صوتها حتى لو نجح الالتقاط.
+     */
+    private void startAudio() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return;
+        try {
+            AudioPlaybackCaptureConfiguration cfg = new AudioPlaybackCaptureConfiguration.Builder(projection)
+                .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
+                .addMatchingUsage(AudioAttributes.USAGE_GAME)
+                .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
+                .build();
+            AudioFormat fmt = new AudioFormat.Builder()
+                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                .setSampleRate(AUDIO_RATE)
+                .setChannelMask(AudioFormat.CHANNEL_IN_STEREO)
+                .build();
+            int minBuf = AudioRecord.getMinBufferSize(AUDIO_RATE, AudioFormat.CHANNEL_IN_STEREO, AudioFormat.ENCODING_PCM_16BIT);
+            AudioRecord r = new AudioRecord.Builder()
+                .setAudioFormat(fmt)
+                .setBufferSizeInBytes(Math.max(minBuf, 4096) * 4)
+                .setAudioPlaybackCaptureConfig(cfg)
+                .build();
+            r.startRecording();
+            mic = r;
+        } catch (Exception e) { android.util.Log.w("TV_M92", "audio capture failed", e); mic = null; }
+    }
+
+    private void stopAudio() {
+        AudioRecord r = mic;
+        mic = null;
+        if (r != null) { try { r.stop(); r.release(); } catch (Exception ignored) {} }
+    }
+
     // يراعي rowStride حتى لا تظهر الصورة مشوهة
     private byte[] toJpeg(Image img) {
         Image.Plane plane = img.getPlanes()[0];
@@ -108,6 +152,7 @@ public class ScreenCaptureService extends Service {
     public void onDestroy() {
         active = false;
         latestFrame = null;
+        stopAudio();
         if (projection != null) { try { projection.stop(); } catch (Exception ignored) {} projection = null; }
         super.onDestroy();
     }
