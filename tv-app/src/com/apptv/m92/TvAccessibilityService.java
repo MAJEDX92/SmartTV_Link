@@ -68,11 +68,14 @@ public class TvAccessibilityService extends AccessibilityService {
 
     // ================= العرض فوق الشاشة (نص ورسم) =================
     private CastView castView;
+    /** مدة بقاء النص أو الرسم على الشاشة بلا تفاعل جديد قبل أن يختفي تلقائياً */
+    private static final long CAST_AUTO_HIDE_MS = 15_000;
+    private final Runnable autoHideCast = this::hideCast;
 
     /** يضيف لوحة شفافة فوق كل شيء يعرض الرسم والنص القادمين من الجوال */
     public void showCast() {
         main.post(() -> {
-            if (castView != null) return;
+            if (castView != null) { resetCastAutoHide(); return; }
             try {
                 castView = new CastView(this);
                 WindowManager.LayoutParams p = new WindowManager.LayoutParams(
@@ -83,12 +86,20 @@ public class TvAccessibilityService extends AccessibilityService {
                     PixelFormat.TRANSLUCENT);
                 wm.addView(castView, p);
                 CastView.current = castView;
+                resetCastAutoHide();
             } catch (Exception e) { castView = null; }
         });
     }
 
+    /** يُستدعى عند كل نص أو ضربة رسم جديدة، فيؤجل الاختفاء التلقائي 15 ثانية أخرى. */
+    public void resetCastAutoHide() {
+        main.removeCallbacks(autoHideCast);
+        main.postDelayed(autoHideCast, CAST_AUTO_HIDE_MS);
+    }
+
     public void hideCast() {
         main.post(() -> {
+            main.removeCallbacks(autoHideCast);
             if (castView == null) return;
             if (CastView.current == castView) CastView.current = null;
             try { wm.removeView(castView); } catch (Exception ignored) {}
@@ -131,6 +142,35 @@ public class TvAccessibilityService extends AccessibilityService {
     }
     @Override public void onAccessibilityEvent(AccessibilityEvent event) {}
     @Override public void onInterrupt() {}
+
+    /** يراقب نافذة تأكيد الحذف القياسية لبضع ثوانٍ، ويضغط زر التأكيد فور ظهوره. */
+    public void confirmUninstallDialog() {
+        new Thread(() -> {
+            String[] yes = {"حذف", "إلغاء التثبيت", "موافق", "نعم", "OK", "Uninstall", "DELETE", "YES"};
+            for (int n = 0; n < 40; n++) { // حتى 10 ثوانٍ
+                AccessibilityNodeInfo root = getRootInActiveWindow();
+                if (root != null) {
+                    AccessibilityNodeInfo btn = findByText(root, yes);
+                    if (btn != null && btn.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return;
+                }
+                try { Thread.sleep(250); } catch (InterruptedException ignored) { return; }
+            }
+        }).start();
+    }
+
+    private AccessibilityNodeInfo findByText(AccessibilityNodeInfo n, String[] labels) {
+        if (n == null) return null;
+        CharSequence t = n.getText();
+        if (n.isClickable() && t != null) {
+            String s = t.toString().trim();
+            for (String l : labels) if (s.equalsIgnoreCase(l)) return n;
+        }
+        for (int i = 0; i < n.getChildCount(); i++) {
+            AccessibilityNodeInfo f = findByText(n.getChild(i), labels);
+            if (f != null) return f;
+        }
+        return null;
+    }
 
     public void handleKey(String code) {
         if (code.equals("BACK")) performGlobalAction(GLOBAL_ACTION_BACK);

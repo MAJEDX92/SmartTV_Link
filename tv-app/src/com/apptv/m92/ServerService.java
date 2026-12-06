@@ -205,6 +205,7 @@ public class ServerService extends Service {
                     final String t = q.get("v"); final float size = q.containsKey("size") ? toInt(q.get("size")) : 56;
                     final boolean b = "1".equals(q.get("board"));
                     onCast(v -> { v.setBoard(b); v.setText(t, size); });
+                    if (acc != null) acc.resetCastAutoHide();
                     break;
                 }
                 case "/cast/draw": {
@@ -222,6 +223,7 @@ public class ServerService extends Service {
                     final int col = color; final float width = q.containsKey("w") ? toInt(q.get("w")) : 6;
                     final boolean fresh = "1".equals(q.get("n"));
                     onCast(v -> v.addPoints(use, col, width, fresh));
+                    if (acc != null) acc.resetCastAutoHide();
                     break;
                 }
                 case "/cast/undo": onCast(CastView::undo); break;
@@ -272,6 +274,7 @@ public class ServerService extends Service {
                 }
                 case "/apps": resp = listApps(); break;
                 case "/launch": resp = launchApp(q.get("pkg")) ? "OK" : "FAIL"; break;
+                case "/appdelete": resp = deleteApp(q.get("pkg")) ? "OK" : "FAIL"; break;
                 case "/list": resp = listFiles(q.get("path")); break;
                 case "/delete": resp = deletePath(q.get("path")); break;
                 case "/rename": resp = renamePath(q.get("from"), q.get("to")); break;
@@ -462,6 +465,19 @@ public class ServerService extends Service {
         if (i == null) return false;
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         launcher().startActivity(i);
+        return true;
+    }
+
+    /** يحذف تطبيقاً: يفتح نافذة الحذف القياسية في Android، ثم يضغط زرّ التأكيد تلقائياً عبر خدمة التحكم. */
+    private boolean deleteApp(String pkg) {
+        if (pkg == null || pkg.isEmpty() || pkg.equals(getPackageName())) return false;
+        try {
+            Intent i = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + pkg));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            launcher().startActivity(i);
+        } catch (Exception e) { return false; }
+        TvAccessibilityService acc = TvAccessibilityService.instance;
+        if (acc != null) acc.confirmUninstallDialog();
         return true;
     }
 
