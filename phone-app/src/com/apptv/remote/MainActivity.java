@@ -46,6 +46,13 @@ public class MainActivity extends BaseActivity {
         open(R.id.btnMouse, TouchpadActivity.class);
         open(R.id.btnType, TypeActivity.class);
         open(R.id.btnApps, AppsActivity.class);
+        open(R.id.btnAppsStrip, AppsActivity.class);
+        findViewById(R.id.btnPower).setOnClickListener(v -> {
+            if (!connected()) return;
+            new AlertDialog.Builder(this).setMessage("إطفاء شاشة التلفاز؟")
+                .setPositiveButton("إطفاء", (d, w) -> Net.get(this, Net.base(this) + "key?v=SLEEP", null))
+                .setNegativeButton("إلغاء", null).show();
+        });
         open(R.id.btnFiles, FileBrowserActivity.class);
         open(R.id.btnScreen, ScreenViewActivity.class);
         findViewById(R.id.btnClipboard).setOnClickListener(v -> startActivity(new Intent(this, ClipboardActivity.class)));
