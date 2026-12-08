@@ -94,9 +94,11 @@ public class ServerService extends Service {
     @Override public void onTaskRemoved(Intent root) {
         super.onTaskRemoved(root);
         if (!Pin.prefs(this).getBoolean("autostart", true)) return;
-        Intent restart = new Intent(getApplicationContext(), ServerService.class);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) getApplicationContext().startForegroundService(restart);
-        else getApplicationContext().startService(restart);
+        try {
+            Intent restart = new Intent(getApplicationContext(), ServerService.class);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) getApplicationContext().startForegroundService(restart);
+            else getApplicationContext().startService(restart);
+        } catch (Exception ignored) {}
     }
 
     /**

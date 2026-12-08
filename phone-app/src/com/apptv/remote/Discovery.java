@@ -47,6 +47,36 @@ public final class Discovery {
         }).start();
     }
 
+    /**
+     * إعادة اتصال صامتة: يمسح الشبكة في الخلفية بلا رسائل أو نوافذ، وإن وجد تلفازاً واحداً يحفظ
+     * عنوانه الجديد ويعيد الاتصال تلقائياً. يُستدعى عند فتح الريموت إذا فشل العنوان المحفوظ (مثلاً
+     * تغيّر IP التلفاز). لا يفعل شيئاً إن لم يجد شيئاً أو وجد أكثر من تلفاز (يترك الاختيار للمستخدم).
+     */
+    public static void autoReconnect(final Activity act, final Found onChosen) {
+        if (scanning) return;
+        final List<String> selves = localIps();
+        if (selves.isEmpty()) return;
+        scanning = true;
+        new Thread(() -> {
+            final List<String[]> found = Collections.synchronizedList(new ArrayList<>());
+            ExecutorService ex = Executors.newFixedThreadPool(48);
+            java.util.Set<String> prefixes = new java.util.LinkedHashSet<>();
+            for (String self : selves) prefixes.add(self.substring(0, self.lastIndexOf('.') + 1));
+            for (String prefix : prefixes) for (int i = 1; i < 255; i++) {
+                final String ip = prefix + i;
+                if (selves.contains(ip)) continue;
+                ex.submit(() -> { String name = Net.ping(ip, 600); if (name != null) found.add(new String[]{ip, name}); });
+            }
+            ex.shutdown();
+            try { ex.awaitTermination(25, TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
+            act.runOnUiThread(() -> {
+                scanning = false;
+                if (act.isFinishing()) return;
+                if (found.size() == 1) choose(act, found.get(0), onChosen); // تلفاز واحد: اتصال تلقائي
+            });
+        }).start();
+    }
+
     private static void show(final Activity act, final List<String[]> found, final Found onChosen) {
         if (act.isFinishing()) return;
         if (found.isEmpty()) {

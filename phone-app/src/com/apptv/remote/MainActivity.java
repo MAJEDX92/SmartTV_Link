@@ -170,13 +170,23 @@ public class MainActivity extends BaseActivity {
     @Override protected void onResume() { super.onResume(); visible = true; statusLoop.run(); showUpdate(); }
     @Override protected void onPause() { super.onPause(); visible = false; handler.removeCallbacks(statusLoop); }
 
+    private long lastAutoScan;
+
     private final Runnable statusLoop = new Runnable() { public void run() {
         if (!visible) return;
         if (!Net.configured(MainActivity.this)) setStatus(null);
         else new Thread(() -> {
             final String[] r = Net.resolve(MainActivity.this);
-            runOnUiThread(() -> setStatus(r == null ? null : r[1]
-                + (Net.viaRelay(MainActivity.this) ? " · عبر الإنترنت" : Net.isRemote(MainActivity.this) ? " · خارج المنزل" : "")));
+            runOnUiThread(() -> {
+                setStatus(r == null ? null : r[1]
+                    + (Net.viaRelay(MainActivity.this) ? " · عبر الإنترنت" : Net.isRemote(MainActivity.this) ? " · خارج المنزل" : ""));
+                // فشل العنوان المحفوظ داخل المنزل: غالباً تغيّر IP التلفاز → إعادة مسح واتصال تلقائي صامت
+                if (r == null && !Net.isRemote(MainActivity.this) && !Net.viaRelay(MainActivity.this)
+                        && System.currentTimeMillis() - lastAutoScan > 15000) {
+                    lastAutoScan = System.currentTimeMillis();
+                    Discovery.autoReconnect(MainActivity.this, (ip, name) -> setStatus(name));
+                }
+            });
         }).start();
         handler.postDelayed(this, 5000);
     }};
