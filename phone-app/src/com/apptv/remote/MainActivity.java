@@ -7,7 +7,7 @@ public class MainActivity extends Activity {
         super.onCreate(b); setContentView(R.layout.activity_main);
         prefs = getSharedPreferences("Settings", Context.MODE_PRIVATE);
         ipInput = findViewById(R.id.ipInput); urlInput = findViewById(R.id.urlInput);
-        String savedIp = prefs.getString("tv_ip", "");
+        String savedIp = prefs.getString("tv_ip", "192.168.8.15");
         if (!savedIp.isEmpty()) ipInput.setText(savedIp);
 
         // حفظ الحافظة تلقائياً (بشكل صحيح)
@@ -28,6 +28,24 @@ public class MainActivity extends Activity {
         });
 
         findViewById(R.id.btnSaveIp).setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+        findViewById(R.id.btnRefreshIp).setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            final String ip = ipInput.getText().toString().trim();
+            if (ip.isEmpty()) { Toast.makeText(MainActivity.this, "أدخل IP أولاً", Toast.LENGTH_SHORT).show(); return; }
+            prefs.edit().putString("tv_ip", ip).apply();
+            new Thread(new Runnable() { public void run() {
+                boolean ok = false;
+                try {
+                    HttpURLConnection c = (HttpURLConnection) new URL("http://" + ip + ":8080/ping").openConnection();
+                    c.setConnectTimeout(2000); c.setReadTimeout(2000);
+                    ok = (c.getResponseCode() == 200);
+                    c.disconnect();
+                } catch (Exception ignored) {}
+                final boolean connected = ok;
+                runOnUiThread(new Runnable() { public void run() {
+                    Toast.makeText(MainActivity.this, connected ? "متصل بالخادم (" + ip + ")" : "تعذر الاتصال بـ " + ip + ":8080", Toast.LENGTH_SHORT).show();
+                }});
+            }}).start();
+        }});
             prefs.edit().putString("tv_ip", ipInput.getText().toString().trim()).apply();
             Toast.makeText(MainActivity.this, "تم حفظ الـ IP", Toast.LENGTH_SHORT).show();
         }});

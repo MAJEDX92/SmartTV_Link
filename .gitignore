@@ -1,0 +1,14 @@
+# مفتاح التوقيع - لا يُرفع أبدًا
+release.keystore
+*.jks
+*.keystore
+
+# أداة البناء المحلية
+android.jar
+
+# نسخ احتياطية وأرشيفات
+*.bak
+*.tvbak
+*.phbak
+*.zip
+*.tar.gz
