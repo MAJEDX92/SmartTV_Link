@@ -32,7 +32,6 @@ CHANNEL_ID = "tv_channel";
     private volatile boolean isRunning = 
 true;
 
-    @Override
     private static final String CLOUD_ROOM = "smarttv_link_majedx92_pro";
 
     @Override
