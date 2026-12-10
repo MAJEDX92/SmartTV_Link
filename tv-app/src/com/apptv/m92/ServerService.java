@@ -368,8 +368,7 @@ is.read(b, 0, Math.min(b.length, len))) != -1) {
             }
             showNotif("ملف", fn);
         } catch (Exception e) {
-            Log.e("ServerService", "Save 
-file error: " + e.getMessage());
+            Log.e("ServerService", "Save  file error: " + e.getMessage());
         } finally {
             try { if (fos != null) 
 fos.close(); } catch (Exception ignored) {}
