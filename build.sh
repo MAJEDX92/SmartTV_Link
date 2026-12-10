@@ -11,7 +11,7 @@ build_app() {
     mkdir -p "$GEN" "$CLS" apk
     aapt2 compile --dir "$RES" -o "$GEN/res.zip"
     aapt2 link -o "$GEN/base.apk" -I android.jar --manifest "$MAN" --java "$GEN" --auto-add-overlay "$GEN/res.zip"
-    javac --release 17 -d "$CLS" -classpath "$CLS" "$GEN/$PKG/R.java" $(find "$SRC" -name "*.java")
+    javac -source 17 -target 17 -d "$CLS" -classpath "android.jar:$CLS" "$GEN/$PKG/R.java" $(find "$SRC" -name "*.java")
     d8 --lib android.jar --output "$CLS" $(find "$CLS" -name "*.class")
     cp "$GEN/base.apk" "apk/${APP_NAME}.apk"
     cd "$CLS" && zip -q -r "../apk/${APP_NAME}.apk" classes.dex && cd ..
