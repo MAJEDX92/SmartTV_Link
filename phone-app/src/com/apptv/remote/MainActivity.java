@@ -1,8 +1,10 @@
 package com.apptv.remote;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
@@ -18,6 +20,8 @@ import java.net.DatagramSocket;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends Activity {
     private EditText ipInput, urlInput;
@@ -37,7 +41,6 @@ public class MainActivity extends Activity {
         String savedIp = prefs.getString("tv_ip", "192.168.8.15");
         if (!savedIp.isEmpty()) ipInput.setText(savedIp);
 
-        // حفظ الحافظة تلقائياً
         ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         cm.addPrimaryClipChangedListener(new ClipboardManager.OnPrimaryClipChangedListener() {
             public void onPrimaryClipChanged() {
@@ -54,29 +57,19 @@ public class MainActivity extends Activity {
             }
         });
 
-        // زر حفظ IP وفحص الاتصال فوراً
         findViewById(R.id.btnSaveIp).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 String ip = ipInput.getText().toString().trim();
-                if (ip.isEmpty()) {
-                    Toast.makeText(MainActivity.this, "أدخل IP أولاً", Toast.LENGTH_SHORT).show();
-                    return;
-                }
                 prefs.edit().putString("tv_ip", ip).apply();
-                Toast.makeText(MainActivity.this, "تم حفظ الـ IP: " + ip, Toast.LENGTH_SHORT).show();
-                pingServer(ip, false);
+                Toast.makeText(MainActivity.this, "تم حفظ الإعدادات", Toast.LENGTH_SHORT).show();
+                pingServer(ip, true);
             }
         });
 
-        // زر تحديث / فحص الاتصال والبحث عن التلفاز
         findViewById(R.id.btnRefreshIp).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 String ip = ipInput.getText().toString().trim();
-                if (!ip.isEmpty()) {
-                    pingServer(ip, true);
-                } else {
-                    Toast.makeText(MainActivity.this, "جاري البحث التلقائي عن التلفاز...", Toast.LENGTH_SHORT).show();
-                }
+                pingServer(ip, true);
             }
         });
 
@@ -86,7 +79,6 @@ public class MainActivity extends Activity {
         findViewById(R.id.btnRight).setOnClickListener(new Click("key", "RIGHT"));
         findViewById(R.id.btnOk).setOnClickListener(new Click("key", "OK"));
         findViewById(R.id.btnHome).setOnClickListener(new Click("key", "HOME"));
-        findViewById(R.id.btnRecent).setOnClickListener(new Click("key", "RECENT"));
         findViewById(R.id.btnBack).setOnClickListener(new Click("key", "BACK"));
         findViewById(R.id.btnVolUp).setOnClickListener(new Click("volume", "up"));
         findViewById(R.id.btnVolDown).setOnClickListener(new Click("volume", "down"));
@@ -95,30 +87,30 @@ public class MainActivity extends Activity {
         findViewById(R.id.btnPlayPause).setOnClickListener(new Click("media", "playpause"));
         findViewById(R.id.btnNext).setOnClickListener(new Click("media", "next"));
 
+        findViewById(R.id.btnRecent).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                openTvAppsDialog();
+            }
+        });
+
         findViewById(R.id.btnMouse).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                String ip = ipInput.getText().toString().trim();
-                if (!ip.isEmpty()) sendCommand(ip, "mouse", "");
-                else Toast.makeText(MainActivity.this, "أدخل IP أولاً", Toast.LENGTH_SHORT).show();
+                sendCommand(ipInput.getText().toString().trim(), "mouse", "");
             }
         });
         findViewById(R.id.btnType).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                String ip = ipInput.getText().toString().trim();
-                if (!ip.isEmpty()) {
-                    Intent i = new Intent(MainActivity.this, TypeActivity.class);
-                    i.putExtra("ip", ip);
-                    startActivity(i);
-                } else Toast.makeText(MainActivity.this, "أدخل IP أولاً", Toast.LENGTH_SHORT).show();
+                Intent i = new Intent(MainActivity.this, TypeActivity.class);
+                i.putExtra("ip", ipInput.getText().toString().trim());
+                startActivity(i);
             }
         });
 
         findViewById(R.id.sendUrlBtn).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                String ip = ipInput.getText().toString().trim();
                 String url = urlInput.getText().toString().trim();
-                if (!ip.isEmpty() && !url.isEmpty()) sendUrl(ip, url);
-                else Toast.makeText(MainActivity.this, "أدخل IP والرابط", Toast.LENGTH_SHORT).show();
+                if (!url.isEmpty()) sendUrl(ipInput.getText().toString().trim(), url);
+                else Toast.makeText(MainActivity.this, "أدخل الرابط أولاً", Toast.LENGTH_SHORT).show();
             }
         });
         findViewById(R.id.sendFileBtn).setOnClickListener(new View.OnClickListener() {
@@ -130,22 +122,16 @@ public class MainActivity extends Activity {
         });
         findViewById(R.id.btnFiles).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                String ip = ipInput.getText().toString().trim();
-                if (!ip.isEmpty()) {
-                    Intent i = new Intent(MainActivity.this, FileBrowserActivity.class);
-                    i.putExtra("ip", ip);
-                    startActivity(i);
-                } else Toast.makeText(MainActivity.this, "أدخل IP", Toast.LENGTH_SHORT).show();
+                Intent i = new Intent(MainActivity.this, FileBrowserActivity.class);
+                i.putExtra("ip", ipInput.getText().toString().trim());
+                startActivity(i);
             }
         });
         findViewById(R.id.btnScreen).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                String ip = ipInput.getText().toString().trim();
-                if (!ip.isEmpty()) {
-                    Intent i = new Intent(MainActivity.this, ScreenViewActivity.class);
-                    i.putExtra("ip", ip);
-                    startActivity(i);
-                } else Toast.makeText(MainActivity.this, "أدخل IP", Toast.LENGTH_SHORT).show();
+                Intent i = new Intent(MainActivity.this, ScreenViewActivity.class);
+                i.putExtra("ip", ipInput.getText().toString().trim());
+                startActivity(i);
             }
         });
         findViewById(R.id.btnSettings).setOnClickListener(new View.OnClickListener() {
@@ -155,14 +141,61 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void openTvAppsDialog() {
+        Toast.makeText(this, "جاري جلب تطبيقات التلفاز...", Toast.LENGTH_SHORT).show();
+        final String ip = ipInput.getText().toString().trim();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String raw = RemoteClient.requestText(ip, "/apps");
+                final List<String> names = new ArrayList<>();
+                final List<String> pkgs = new ArrayList<>();
+                if (raw != null && !raw.equals("SENT_CLOUD")) {
+                    for (String line : raw.split("\n")) {
+                        if (line.contains("|")) {
+                            String[] p = line.split("\\|");
+                            if (p.length >= 2) {
+                                names.add(p[0]);
+                                pkgs.add(p[1]);
+                            }
+                        }
+                    }
+                }
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (names.isEmpty()) {
+                            Toast.makeText(MainActivity.this, "تأكد أن تطبيق التلفاز يعمل", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        new AlertDialog.Builder(MainActivity.this)
+                                .setTitle("تطبيقات التلفاز")
+                                .setItems(names.toArray(new String[0]), new DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(DialogInterface dialog, int which) {
+                                        final String pkg = pkgs.get(which);
+                                        new Thread(new Runnable() {
+                                            public void run() {
+                                                try {
+                                                    RemoteClient.requestText(ip, "/launch?pkg=" + URLEncoder.encode(pkg, "UTF-8"));
+                                                } catch (Exception ignored) {}
+                                            }
+                                        }).start();
+                                    }
+                                })
+                                .setNegativeButton("إغلاق", null)
+                                .show();
+                    }
+                });
+            }
+        }).start();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
         startAutoDiscovery();
-        String currentIp = ipInput.getText().toString().trim();
-        if (!currentIp.isEmpty()) {
-            pingServer(currentIp, false);
-        }
+        pingServer(ipInput.getText().toString().trim(), false);
     }
 
     @Override
@@ -198,7 +231,6 @@ public class MainActivity extends Activity {
                                             if (!detectedIp.equals(oldIp)) {
                                                 ipInput.setText(detectedIp);
                                                 prefs.edit().putString("tv_ip", detectedIp).apply();
-                                                Toast.makeText(MainActivity.this, "تم اكتشاف التلفاز تلقائياً: " + detectedIp, Toast.LENGTH_SHORT).show();
                                             }
                                         }
                                     });
@@ -208,9 +240,7 @@ public class MainActivity extends Activity {
                     }
                 } catch (Exception ignored) {
                 } finally {
-                    if (discoverySocket != null && !discoverySocket.isClosed()) {
-                        discoverySocket.close();
-                    }
+                    if (discoverySocket != null && !discoverySocket.isClosed()) discoverySocket.close();
                 }
             }
         }).start();
@@ -218,29 +248,23 @@ public class MainActivity extends Activity {
 
     private void stopAutoDiscovery() {
         isDiscovering = false;
-        if (discoverySocket != null && !discoverySocket.isClosed()) {
-            discoverySocket.close();
-        }
+        if (discoverySocket != null && !discoverySocket.isClosed()) discoverySocket.close();
     }
 
-    private void pingServer(final String ip, final boolean showFailToast) {
+    private void pingServer(final String ip, final boolean showToast) {
         new Thread(new Runnable() {
             public void run() {
-                boolean ok = false;
-                try {
-                    HttpURLConnection c = (HttpURLConnection) new URL("http://" + ip + ":8080/ping").openConnection();
-                    c.setConnectTimeout(1500);
-                    c.setReadTimeout(1500);
-                    ok = (c.getResponseCode() == 200);
-                    c.disconnect();
-                } catch (Exception ignored) {}
-                final boolean connected = ok;
+                final String res = RemoteClient.requestText(ip, "/ping");
                 runOnUiThread(new Runnable() {
                     public void run() {
-                        if (connected) {
-                            Toast.makeText(MainActivity.this, "متصل بالخادم (" + ip + ")", Toast.LENGTH_SHORT).show();
-                        } else if (showFailToast) {
-                            Toast.makeText(MainActivity.this, "الخادم غير متصل بـ IP (" + ip + ") - جاري البحث التلقائي...", Toast.LENGTH_SHORT).show();
+                        if (showToast) {
+                            if ("PONG".equals(res)) {
+                                Toast.makeText(MainActivity.this, "متصل بالتلفاز (محلي + عن بُعد) ✅", Toast.LENGTH_SHORT).show();
+                            } else if (res != null) {
+                                Toast.makeText(MainActivity.this, "متصل عبر الشبكة السحابية (4G/5G) ☁️", Toast.LENGTH_SHORT).show();
+                            } else {
+                                Toast.makeText(MainActivity.this, "تأكد أن تطبيق التلفاز مفتوح ومتصل بالإنترنت", Toast.LENGTH_SHORT).show();
+                            }
                         }
                     }
                 });
@@ -252,9 +276,7 @@ public class MainActivity extends Activity {
         String t, v;
         Click(String t, String v) { this.t = t; this.v = v; }
         public void onClick(View view) {
-            String ip = ipInput.getText().toString().trim();
-            if (!ip.isEmpty()) sendCommand(ip, t, v);
-            else Toast.makeText(MainActivity.this, "أدخل IP أولاً", Toast.LENGTH_SHORT).show();
+            sendCommand(ipInput.getText().toString().trim(), t, v);
         }
     }
 
@@ -271,18 +293,8 @@ public class MainActivity extends Activity {
         new Thread(new Runnable() {
             public void run() {
                 try {
-                    HttpURLConnection c = (HttpURLConnection) new URL("http://" + ip + ":8080/" + type + "?v=" + URLEncoder.encode(val, "UTF-8")).openConnection();
-                    c.setConnectTimeout(2000);
-                    c.setReadTimeout(2000);
-                    c.getInputStream().close();
-                    c.disconnect();
-                } catch (Exception e) {
-                    runOnUiThread(new Runnable() {
-                        public void run() {
-                            Toast.makeText(MainActivity.this, "الخادم غير متصل بـ IP", Toast.LENGTH_SHORT).show();
-                        }
-                    });
-                }
+                    RemoteClient.requestText(ip, "/" + type + "?v=" + URLEncoder.encode(val, "UTF-8"));
+                } catch (Exception ignored) {}
             }
         }).start();
     }
@@ -291,24 +303,13 @@ public class MainActivity extends Activity {
         new Thread(new Runnable() {
             public void run() {
                 try {
-                    URL u = new URL("http://" + ip + ":8080/open?url=" + URLEncoder.encode(url, "UTF-8"));
-                    HttpURLConnection c = (HttpURLConnection) u.openConnection();
-                    c.setConnectTimeout(3000);
-                    if (c.getResponseCode() == 200) {
+                    String r = RemoteClient.requestText(ip, "/open?url=" + URLEncoder.encode(url, "UTF-8"));
+                    if (r != null) {
                         runOnUiThread(new Runnable() {
-                            public void run() {
-                                Toast.makeText(MainActivity.this, "تم!", Toast.LENGTH_SHORT).show();
-                            }
+                            public void run() { Toast.makeText(MainActivity.this, "تم الإرسال!", Toast.LENGTH_SHORT).show(); }
                         });
                     }
-                    c.disconnect();
-                } catch (Exception e) {
-                    runOnUiThread(new Runnable() {
-                        public void run() {
-                            Toast.makeText(MainActivity.this, "الخادم غير متصل بـ IP", Toast.LENGTH_SHORT).show();
-                        }
-                    });
-                }
+                } catch (Exception ignored) {}
             }
         }).start();
     }
@@ -331,17 +332,13 @@ public class MainActivity extends Activity {
                     is.close();
                     if (c.getResponseCode() == 200) {
                         runOnUiThread(new Runnable() {
-                            public void run() {
-                                Toast.makeText(MainActivity.this, "تم!", Toast.LENGTH_SHORT).show();
-                            }
+                            public void run() { Toast.makeText(MainActivity.this, "تم إرسال الملف!", Toast.LENGTH_SHORT).show(); }
                         });
                     }
                     c.disconnect();
                 } catch (Exception e) {
                     runOnUiThread(new Runnable() {
-                        public void run() {
-                            Toast.makeText(MainActivity.this, "الخادم غير متصل بـ IP", Toast.LENGTH_SHORT).show();
-                        }
+                        public void run() { Toast.makeText(MainActivity.this, "إرسال الملفات الكبيرة يتطلب نفس شبكة الواي فاي", Toast.LENGTH_SHORT).show(); }
                     });
                 }
             }
