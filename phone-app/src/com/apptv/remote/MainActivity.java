@@ -48,6 +48,8 @@ public class MainActivity extends Activity {
             }
         });
 
+        autoConnectToTv(savedIp);
+
         findViewById(R.id.btnSaveIp).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 prefs.edit().putString("tv_ip", ipInput.getText().toString().trim()).apply();
@@ -219,4 +221,25 @@ public class MainActivity extends Activity {
             }
         }).start();
     }
+
+    private void autoConnectToTv(final String ip) {
+        if (ip == null || ip.trim().isEmpty()) return;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final String result = RemoteClient.requestText(ip.trim(), "/ping");
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if ("PONG".equals(result)) {
+                            Toast.makeText(MainActivity.this, "تم الاتصال بالتلفاز", Toast.LENGTH_SHORT).show();
+                        } else if (result != null) {
+                            Toast.makeText(MainActivity.this, "تم إرسال محاولة الاتصال عبر السحابة", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
+            }
+        }, "TV-Auto-Connect").start();
+    }
+
 }

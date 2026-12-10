@@ -40,29 +40,64 @@ true;
         createNotificationChannel();
         startForeground(1, createNotif("الخادم يعمل", "متصل محلياً وسحابياً (4G/WiFi)"));
 
+        startLocalServer();
+
+        startCloudRelay();
+    }
+
+
+    @Override
+    public int onStartCommand(android.content.Intent intent, int flags, int startId) {
+        if (!isRunning) {
+            isRunning = true;
+            startLocalServer();
+            startCloudRelay();
+        }
+        return START_STICKY;
+    }
+
+    private synchronized void startLocalServer() {
+        if (!isRunning) return;
         new Thread(new Runnable() {
             @Override
             public void run() {
-                try {
-                    serverSocket = new ServerSocket(PORT);
-                    while (isRunning) {
-                        try {
-                            final Socket s = serverSocket.accept();
+                while (isRunning) {
+                    ServerSocket current = null;
+                    try {
+                        current = new ServerSocket();
+                        current.setReuseAddress(true);
+                        current.bind(new java.net.InetSocketAddress(PORT));
+                        serverSocket = current;
+                        Log.i("ServerService", "Local server listening on " + PORT);
+                        while (isRunning && !current.isClosed()) {
+                            final Socket s = current.accept();
                             new Thread(new Runnable() {
                                 @Override
-                                public void run() { handle(s); }
+                                public void run() {
+                                    handle(s);
+                                }
                             }).start();
-                        } catch (Exception e) {
-                            if (!isRunning) break;
+                        }
+                    } catch (Exception e) {
+                        if (isRunning) {
+                            Log.e("ServerService", "Listener retry: " + e.getMessage());
+                        }
+                    } finally {
+                        if (current != null) {
+                            try { current.close(); } catch (Exception ignored) {}
+                        }
+                        if (serverSocket == current) serverSocket = null;
+                    }
+                    if (isRunning) {
+                        try { Thread.sleep(2500); }
+                        catch (InterruptedException ignored) {
+                            Thread.currentThread().interrupt();
+                            break;
                         }
                     }
-                } catch (Exception e) {
-                    Log.e("ServerService", "Failed to start server: " + e.getMessage());
                 }
             }
-        }).start();
-
-        startCloudRelay();
+        }, "TV-Local-Server").start();
     }
 
     private void startCloudRelay() {
@@ -412,8 +447,8 @@ Notification.Builder(this);
 
     @Override
     public void onDestroy() {
-        super.onDestroy();
         isRunning = false;
+        super.onDestroy();
         if (serverSocket != null) {
             try { serverSocket.close(); 
 } catch (Exception ignored) {}
