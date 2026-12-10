@@ -49,21 +49,27 @@ public class RemoteClient {
             pub.disconnect();
 
             URL subUrl = new URL("https://ntfy.sh/" + CLOUD_ROOM + "_resp_" + reqId + "/raw?poll=1&since=all");
-            for (int i = 0; i < 6; i++) {
+            for (int i = 0; i < 20; i++) {
+                HttpURLConnection sub = null;
+                try {
+                    sub = (HttpURLConnection) subUrl.openConnection();
+                    sub.setConnectTimeout(5000);
+                    sub.setReadTimeout(5000);
+                    if (sub.getResponseCode() == 200) {
+                        BufferedReader r = new BufferedReader(new InputStreamReader(sub.getInputStream(), "UTF-8"));
+                        StringBuilder sb = new StringBuilder();
+                        String line;
+                        while ((line = r.readLine()) != null) sb.append(line).append("\n");
+                        r.close();
+                        String res = sb.toString().trim();
+                        if (!res.isEmpty()) return res;
+                    }
+                } finally {
+                    if (sub != null) sub.disconnect();
+                }
                 Thread.sleep(500);
-                HttpURLConnection sub = (HttpURLConnection) subUrl.openConnection();
-                sub.setConnectTimeout(3000);
-                sub.setReadTimeout(3000);
-                BufferedReader r = new BufferedReader(new InputStreamReader(sub.getInputStream(), "UTF-8"));
-                StringBuilder sb = new StringBuilder();
-                String line;
-                while ((line = r.readLine()) != null) sb.append(line).append("\n");
-                r.close();
-                sub.disconnect();
-                String res = sb.toString().trim();
-                if (!res.isEmpty()) return res;
             }
-            return "SENT_CLOUD";
+            return null;
         } catch (Exception e) {
             return null;
         }
