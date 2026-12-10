@@ -7,11 +7,9 @@ echo "MIIKigIBAzCCCjQGCSqGSIb3DQEHAaCCCiUEggohMIIKHTCCBbQGCSqGSIb3DQEHAaCCBaUEgg
 build_app() {
     local APP_NAME=$1; local SRC=$2; local RES=$3; local MAN=$4; local PKG=$5; local GEN=$6; local CLS=$7
     echo "Building $APP_NAME..."
-    rm -rf "$GEN" "$CLS"
-    mkdir -p "$GEN" "$CLS" apk
     aapt2 compile --dir "$RES" -o "$GEN/res.zip"
     aapt2 link -o "$GEN/base.apk" -I android.jar --manifest "$MAN" --java "$GEN" --auto-add-overlay "$GEN/res.zip"
-    javac -source 17 -target 17 -d "$CLS" -classpath "android.jar:$CLS" "$GEN/$PKG/R.java" $(find "$SRC" -name "*.java")
+    javac --release 17 -d "$CLS" -classpath "$CLS" "$GEN/$PKG/R.java" $(find "$SRC" -name "*.java")
     d8 --lib android.jar --output "$CLS" $(find "$CLS" -name "*.class")
     cp "$GEN/base.apk" "apk/${APP_NAME}.apk"
     cd "$CLS" && zip -q -r "../apk/${APP_NAME}.apk" classes.dex && cd ..
