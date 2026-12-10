@@ -33,206 +33,218 @@ CHANNEL_ID = "tv_channel";
 true;
 
     @Override
+    private static final String CLOUD_ROOM = "smarttv_link_majedx92_pro";
+
+    @Override
     public void onCreate() {
         super.onCreate();
         createNotificationChannel();
-        startForeground(1, 
-createNotif("الخادم يعمل", "بانتظار الأوامر..."));
+        startForeground(1, createNotif("الخادم يعمل", "متصل محلياً وسحابياً (4G/WiFi)"));
 
         new Thread(new Runnable() {
             @Override
             public void run() {
                 try {
-                    serverSocket = new 
-ServerSocket(PORT);
-                    Log.d("ServerService", 
-"Server started on port " + PORT);
+                    serverSocket = new ServerSocket(PORT);
                     while (isRunning) {
                         try {
-                            final Socket 
-s = serverSocket.accept();
-                            new 
-Thread(new Runnable() {
+                            final Socket s = serverSocket.accept();
+                            new Thread(new Runnable() {
                                 @Override
-                                public 
-void run() {
-                                    handle(s);
-                                }
+                                public void run() { handle(s); }
                             }).start();
-                        } catch 
-                        } (Exception e) {
-                            if 
-(!isRunning) break;
+                        } catch (Exception e) {
+                            if (!isRunning) break;
                         }
                     }
                 } catch (Exception e) {
-                    Log.e("ServerService", 
-"Failed to start server: " + e.getMessage());
+                    Log.e("ServerService", "Failed to start server: " + e.getMessage());
+                }
+            }
+        }).start();
+
+        startCloudRelay();
+    }
+
+    private void startCloudRelay() {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                while (isRunning) {
+                    java.net.HttpURLConnection conn = null;
+                    try {
+                        java.net.URL url = new java.net.URL("https://ntfy.sh/" + CLOUD_ROOM + "_cmd/raw");
+                        conn = (java.net.HttpURLConnection) url.openConnection();
+                        conn.setConnectTimeout(10000);
+                        conn.setReadTimeout(65000);
+                        java.io.BufferedReader reader = new java.io.BufferedReader(
+                                new java.io.InputStreamReader(conn.getInputStream(), "UTF-8"));
+                        String line;
+                        while (isRunning && (line = reader.readLine()) != null) {
+                            line = line.trim();
+                            if (line.isEmpty() || !line.contains("|")) continue;
+                            final String msg = line;
+                            new Thread(new Runnable() {
+                                @Override
+                                public void run() { processCloudMessage(msg); }
+                            }).start();
+                        }
+                        reader.close();
+                    } catch (Exception e) {
+                        try { Thread.sleep(2500); } catch (Exception ignored) {}
+                    } finally {
+                        if (conn != null) conn.disconnect();
+                    }
                 }
             }
         }).start();
     }
 
+    private void processCloudMessage(String msg) {
+        try {
+            int sep = msg.indexOf('|');
+            String reqId = msg.substring(0, sep);
+            String req = msg.substring(sep + 1);
+            java.net.URL respUrl = new java.net.URL("https://ntfy.sh/" + CLOUD_ROOM + "_resp_" + reqId);
+            java.net.HttpURLConnection pub = (java.net.HttpURLConnection) respUrl.openConnection();
+            pub.setRequestMethod("POST");
+            pub.setDoOutput(true);
+            pub.setConnectTimeout(5000);
+
+            if (req.startsWith("GET /screenshot")) {
+                byte[] frame = ScreenCaptureService.latestFrame;
+                if (frame != null) {
+                    pub.setRequestProperty("Filename", "screen.jpg");
+                    OutputStream os = pub.getOutputStream();
+                    os.write(frame);
+                    os.flush();
+                    os.close();
+                } else {
+                    OutputStream os = pub.getOutputStream();
+                    os.write("no-frame".getBytes("UTF-8"));
+                    os.flush();
+                    os.close();
+                }
+            } else {
+                String result = executeCommand(req);
+                OutputStream os = pub.getOutputStream();
+                os.write(result.getBytes("UTF-8"));
+                os.flush();
+                os.close();
+            }
+            pub.getResponseCode();
+            pub.disconnect();
+        } catch (Exception ignored) {}
+    }
+
     private void handle(Socket s) {
         try {
-            InputStream is = 
-s.getInputStream();
-            OutputStream os = 
-s.getOutputStream();
-            ByteArrayOutputStream h = 
-new ByteArrayOutputStream();
+            InputStream is = s.getInputStream();
+            OutputStream os = s.getOutputStream();
+            ByteArrayOutputStream h = new ByteArrayOutputStream();
             int st = 0, c;
-            while ((c = is.read()) != 
--1) {
+            while ((c = is.read()) != -1) {
                 h.write(c);
-                if (st == 0 && c == 
-'\r') st = 1;
-                else if (st == 1 && c == 
-'\n') st = 2;
-                else if (st == 2 && c == 
-'\r') st = 3;
-                else if (st == 3 && c == 
-'\n') break;
+                if (st == 0 && c == '\r') st = 1;
+                else if (st == 1 && c == '\n') st = 2;
+                else if (st == 2 && c == '\r') st = 3;
+                else if (st == 3 && c == '\n') break;
                 else st = 0;
             }
+            String headers = h.toString("UTF-8");
+            String[] lines = headers.split("\r\n");
+            String req = lines.length > 0 ? lines[0] : "";
 
-            String headers = 
-h.toString("UTF-8");
-            String[] lines = 
-headers.split("\r\n");
-            String req = lines.length > 
-0 ? lines[0] : "";
-
-            if (req.startsWith("GET 
-/screenshot")) {
-                byte[] frame = 
-ScreenCaptureService.latestFrame;
+            if (req.startsWith("GET /screenshot")) {
+                byte[] frame = ScreenCaptureService.latestFrame;
                 if (frame != null) {
-                    os.write(("HTTP/1.1 
-200 OK\r\nContent-Type: image/jpeg\r\nContent-Length: " + frame.length + "\r\n\r\n").getBytes());
+                    os.write(("HTTP/1.1 200 OK\r\nContent-Type: image/jpeg\r\nContent-Length: " + frame.length + "\r\n\r\n").getBytes());
                     os.write(frame);
                     os.flush();
                 } else {
-                    sendText(os, 
-"no-frame");
+                    sendText(os, "no-frame");
                 }
                 return;
             }
 
-            String resp = "OK";
-            try {
-                if (req.startsWith("GET 
-/open?url=")) {
-                    String u = 
-URLDecoder.decode(req.substring(14).split(" ")[0], "UTF-8");
-                    Intent i = new 
-Intent(Intent.ACTION_VIEW, Uri.parse(u));
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(i);
-                    showNotif("رابط", 
-u);
-                } else if 
-                } (req.startsWith("POST /upload")) {
-                    String fn = null;
-                    int len = 0;
-                    for (String l : 
-lines) {
-                        if 
-(l.startsWith("X-Filename: ")) fn = l.substring(12).trim();
-                        if 
-(l.startsWith("Content-Length: ")) len = Integer.parseInt(l.substring(16).trim());
-                    }
-                    if (fn != null && 
-len > 0) saveFile(is, fn, len);
-                } else if 
-                } (req.startsWith("GET /key?")) {
-                    String v = 
-URLDecoder.decode(req.split("v=")[1].split(" ")[0], "UTF-8");
-                    performKey(v);
-                } else if 
-                } (req.startsWith("GET /volume?")) {
-                    String v = 
-URLDecoder.decode(req.split("v=")[1].split(" ")[0], "UTF-8");
-                    setVolume(v);
-                } else if 
-                } (req.startsWith("GET /media?")) {
-                    String v = 
-URLDecoder.decode(req.split("v=")[1].split(" ")[0], "UTF-8");
-                    performMedia(v);
-                } else if 
-                } (req.startsWith("GET /type?")) {
-                    String v = 
-URLDecoder.decode(req.split("v=")[1].split(" ")[0], "UTF-8");
-                    if 
-(TvAccessibilityService.instance != null) TvAccessibilityService.instance.typeText(v);
-                } else if 
-                } (req.startsWith("GET /mouse?")) {
-                    String q = 
-req.split("\\?")[1].split(" ")[0];
-                    if 
-(q.contains("show=true")) {
-                        if 
-(TvAccessibilityService.instance != null) TvAccessibilityService.instance.showMouse(true);
-                    } else if 
-                    } (q.contains("show=false")) {
-                        if 
-(TvAccessibilityService.instance != null) TvAccessibilityService.instance.showMouse(false);
-                    } else if 
-                    } (q.contains("dx=")) {
-                        String[] parts = 
-q.split("&");
-                        int dx = 
-Integer.parseInt(parts[0].replace("dx=", ""));
-                        int dy = 
-Integer.parseInt(parts[1].replace("dy=", ""));
-                        if 
-(TvAccessibilityService.instance != null) TvAccessibilityService.instance.moveMouse(dx, dy);
-                    }
-                } else if 
-                } (req.startsWith("GET /list?")) {
-                    String p = 
-URLDecoder.decode(req.split("path=")[1].split(" ")[0], "UTF-8");
-                    resp = listFiles(p);
-                } else if 
-                } (req.startsWith("GET /delete?")) {
-                    String p = 
-URLDecoder.decode(req.split("path=")[1].split(" ")[0], "UTF-8");
-                    resp = 
-deletePath(p);
-                } else if 
-                } (req.startsWith("GET /rename?")) {
-                    String f = 
-URLDecoder.decode(req.split("from=")[1].split("&")[0], "UTF-8");
-                    String t = 
-URLDecoder.decode(req.split("to=")[1].split(" ")[0], "UTF-8");
-                    resp = renamePath(f, 
-t);
+            if (req.startsWith("POST /upload")) {
+                String fn = null;
+                int len = 0;
+                for (String l : lines) {
+                    if (l.startsWith("X-Filename: ")) fn = l.substring(12).trim();
+                    if (l.startsWith("Content-Length: ")) len = Integer.parseInt(l.substring(16).trim());
                 }
-            } catch (Exception e) {
-                resp = "ERROR: " + 
-e.getMessage();
+                if (fn != null && len > 0) saveFile(is, fn, len);
+                sendText(os, "OK");
+                return;
             }
 
-            sendText(os, resp);
+            sendText(os, executeCommand(req));
         } catch (Exception e) {
-            Log.e("ServerService", 
-"Handle error: " + e.getMessage());
+            Log.e("ServerService", "Handle error: " + e.getMessage());
         } finally {
-            try { s.close(); } catch 
-(Exception ignored) {}
+            try { s.close(); } catch (Exception ignored) {}
         }
     }
 
-    private void sendText(OutputStream 
-os, String text) throws Exception {
-        byte[] rb = 
-text.getBytes("UTF-8");
-        os.write(("HTTP/1.1 200 
-OK\r\nContent-Length: " + rb.length + "\r\n\r\n").getBytes());
+    private String executeCommand(String req) {
+        String resp = "OK";
+        try {
+            if (req.startsWith("GET /ping")) {
+                resp = "PONG";
+            } else if (req.startsWith("GET /open?url=")) {
+                String u = URLDecoder.decode(req.substring(14).split(" ")[0], "UTF-8");
+                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(u));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                showNotif("رابط", u);
+            } else if (req.startsWith("GET /key?")) {
+                String v = URLDecoder.decode(req.split("v=")[1].split(" ")[0], "UTF-8");
+                performKey(v);
+            } else if (req.startsWith("GET /volume?")) {
+                String v = URLDecoder.decode(req.split("v=")[1].split(" ")[0], "UTF-8");
+                setVolume(v);
+            } else if (req.startsWith("GET /media?")) {
+                String v = URLDecoder.decode(req.split("v=")[1].split(" ")[0], "UTF-8");
+                performMedia(v);
+            } else if (req.startsWith("GET /type?")) {
+                String v = URLDecoder.decode(req.split("v=")[1].split(" ")[0], "UTF-8");
+                if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.typeText(v);
+            } else if (req.startsWith("GET /mouse?")) {
+                String q = req.split("\\?")[1].split(" ")[0];
+                if (q.contains("show=true")) {
+                    if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.showMouse(true);
+                } else if (q.contains("show=false")) {
+                    if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.showMouse(false);
+                } else if (q.contains("dx=")) {
+                    String[] parts = q.split("&");
+                    int dx = Integer.parseInt(parts[0].replace("dx=", ""));
+                    int dy = Integer.parseInt(parts[1].replace("dy=", ""));
+                    if (TvAccessibilityService.instance != null) TvAccessibilityService.instance.moveMouse(dx, dy);
+                }
+            } else if (req.startsWith("GET /list?")) {
+                String p = URLDecoder.decode(req.split("path=")[1].split(" ")[0], "UTF-8");
+                resp = listFiles(p);
+            } else if (req.startsWith("GET /delete?")) {
+                String p = URLDecoder.decode(req.split("path=")[1].split(" ")[0], "UTF-8");
+                resp = deletePath(p);
+            } else if (req.startsWith("GET /rename?")) {
+                String f = URLDecoder.decode(req.split("from=")[1].split("&")[0], "UTF-8");
+                String t = URLDecoder.decode(req.split("to=")[1].split(" ")[0], "UTF-8");
+                resp = renamePath(f, t);
+            }
+        } catch (Exception e) {
+            resp = "ERROR: " + e.getMessage();
+        }
+        return resp;
+    }
+
+    private void sendText(OutputStream os, String text) throws Exception {
+        byte[] rb = text.getBytes("UTF-8");
+        os.write(("HTTP/1.1 200 OK\r\nContent-Length: " + rb.length + "\r\n\r\n").getBytes());
         os.write(rb);
         os.flush();
     }
-
     private void performKey(String code) 
 {
         if (code.equals("HOME")) {
