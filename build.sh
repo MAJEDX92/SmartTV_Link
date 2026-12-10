@@ -14,8 +14,9 @@ build_app() {
     d8 --lib android.jar --output "$CLS" $(find "$CLS" -name "*.class")
     cp "$GEN/base.apk" "apk/${APP_NAME}.apk"
     cd "$CLS" && zip -q -r "../apk/${APP_NAME}.apk" classes.dex && cd ..
-    cp "apk/${APP_NAME}.apk" "apk/${APP_NAME}_aligned.apk"
+    zipalign -f -v 4 "apk/${APP_NAME}.apk" "apk/${APP_NAME}_aligned.apk"
     apksigner sign --ks release.keystore --ks-key-alias apptv_m92 --ks-pass "pass:m92pass" --key-pass "pass:m92pass" --out "apk/${APP_NAME}_Signed.apk" "apk/${APP_NAME}_aligned.apk"
+    apksigner verify --verbose "apk/${APP_NAME}_Signed.apk"
 }
 
 build_app "TV_M92" "tv-app/src" "tv-app/res" "tv-app/AndroidManifest.xml" "com/apptv/m92" "gen_tv" "classes_tv"
