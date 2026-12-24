@@ -7,7 +7,7 @@
 
         <!-- Header -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="16dp">
-            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Remote M92" android:textColor="@color/text_primary" android:textSize="24sp" android:textStyle="bold"/>
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Remote" android:textColor="@color/text_primary" android:textSize="24sp" android:textStyle="bold"/>
             <Button android:id="@+id/btnSettings" android:layout_width="50dp" android:layout_height="50dp" android:text="⚙️" android:textSize="20sp" android:background="@drawable/bg_button_glass"/>
         </LinearLayout>
 

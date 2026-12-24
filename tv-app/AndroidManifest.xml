@@ -14,7 +14,7 @@
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
 
     <application 
-        android:label="TV_M92" 
+        android:label="TV" 
         android:icon="@drawable/ic_launcher" 
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar" 
         android:usesCleartextTraffic="true"

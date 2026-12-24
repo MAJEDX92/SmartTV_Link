@@ -5,7 +5,7 @@
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="16dp">
         <ImageView android:layout_width="48dp" android:layout_height="48dp" android:src="@drawable/ic_launcher" />
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="TV M92" android:textColor="@color/text_primary" android:textSize="24sp" android:textStyle="bold" android:layout_marginStart="12dp"/>
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="TV" android:textColor="@color/text_primary" android:textSize="24sp" android:textStyle="bold" android:layout_marginStart="12dp"/>
         <Button android:id="@+id/btnSettings" android:layout_width="50dp" android:layout_height="50dp" android:text="⚙️" android:textSize="22sp" android:background="@drawable/bg_button_glass"/>
     </LinearLayout>
 
