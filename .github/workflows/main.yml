@@ -59,4 +59,5 @@ jobs:
           gh release view latest >/dev/null 2>&1 || gh release create latest --title "latest" --notes "آخر نسخة"
           for a in $(gh release view latest --json assets --jq '.assets[].name'); do gh release delete-asset latest "$a" -y; done
           gh release upload latest rel/*.apk --clobber
-          gh release edit latest --title "Build ${{ github.run_number }}"
+          VN=$(grep -o 'versionName="[^"]*"' tv-app/AndroidManifest.xml | head -1 | cut -d'"' -f2)
+          gh release edit latest --title "SmartTV Link $VN"
