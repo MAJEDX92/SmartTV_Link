@@ -43,6 +43,20 @@ jobs:
           bash build.sh
       - name: Upload APK
         uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
+          retention-days: 3
           name: SmartTV-Link-APK
           path: apk/*.apk
+
+      # نسخة دائمة في إصدار «latest» (لا تتأثر بامتلاء مساحة artifacts، ويقرأ منها تحديث Axode)
+      - name: Publish to release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p rel && cp -f apk/*.apk rel/
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "latest" --notes "آخر نسخة"
+          for a in $(gh release view latest --json assets --jq '.assets[].name'); do gh release delete-asset latest "$a" -y; done
+          gh release upload latest rel/*.apk --clobber
+          gh release edit latest --title "Build ${{ github.run_number }}"
